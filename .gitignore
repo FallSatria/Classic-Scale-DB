@@ -221,6 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Classic-Scale-DB
+.venv/
 data_csv/
 backups/
 *.jtl
