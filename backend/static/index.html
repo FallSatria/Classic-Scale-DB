@@ -1,52 +1,734 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Classic-Scale-DB | Manajemen Order Skala Besar</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <style>
-    body { background-color: #f4f6f9; }
-    .navbar-brand { font-weight: 700; letter-spacing: 0.3px; }
-    .card { border: none; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06); }
-    .code-box {
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 0.75rem 1rem;
-      border-radius: 0.5rem;
-      font-family: Consolas, Monaco, monospace;
-      font-size: 0.85rem;
-      white-space: pre-wrap;
+    :root {
+      --bg-canvas: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --success-text: #166534;
+      --success-bg: #f0fdf4;
+      --success-border: #bbf7d0;
+      --success-solid: #16a34a;
+      --danger-text: #991b1b;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-solid: #dc2626;
+      --warning-text: #92400e;
+      --warning-bg: #fffbeb;
+      --warning-border: #fde68a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    /* Top Header */
+    .app-header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 1020;
+    }
+
+    .app-header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .brand-subtitle {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Container */
+    .app-main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    /* Tabs */
+    .nav-tabs-clean {
+      border-bottom: 1px solid var(--border-color);
+      gap: 4px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+      margin-bottom: 24px;
+    }
+
+    .nav-tabs-clean .nav-link {
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 10px 14px;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-tabs-clean .nav-link:hover {
+      color: var(--text-primary);
+      border-bottom-color: var(--border-strong);
+    }
+
+    .nav-tabs-clean .nav-link.active {
+      color: var(--accent);
+      font-weight: 600;
+      background: transparent;
+      border-bottom-color: var(--accent);
+    }
+
+    /* Flat Surfaces (No Nested Cards / Heavy Shadows) */
+    .surface-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 24px;
+    }
+
+    .surface-panel-compact {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-subtitle {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    .section-divider {
+      border: 0;
+      border-top: 1px solid var(--border-color);
+      margin: 16px 0;
+    }
+
+    /* Forms */
+    .form-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .form-control,
+    .form-select {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      font-size: 0.875rem;
+      border-radius: 7px;
+      padding: 0.45rem 0.7rem;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .form-control::placeholder {
+      color: #94a3b8;
+    }
+
+    /* Buttons */
+    .btn {
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-radius: 7px;
+    }
+
+    .btn-sm {
+      font-size: 0.8125rem;
+      padding: 0.32rem 0.7rem;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-neutral {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: #334155;
+    }
+
+    .btn-neutral:hover {
+      background-color: var(--bg-subtle);
+      border-color: #94a3b8;
+      color: var(--text-primary);
+    }
+
+    /* Tables */
+    .table-clean {
+      margin-bottom: 0;
+      font-size: 0.875rem;
+      color: var(--text-primary);
+    }
+
+    .table-clean thead th {
+      background-color: var(--bg-canvas);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid var(--border-color);
+      border-top: 1px solid var(--border-color);
+      padding: 9px 10px;
+      white-space: nowrap;
+    }
+
+    .table-clean tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    .table-clean tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .num-cell {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .mono-chip {
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, Monaco, monospace;
+      font-size: 0.8rem;
+      color: #1e293b;
+      background-color: var(--bg-subtle);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Semantic Pills */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      line-height: 1.25;
+      border: 1px solid transparent;
+    }
+
+    .status-pill-neutral {
+      background-color: var(--bg-subtle);
+      color: #334155;
+      border-color: var(--border-color);
+    }
+
+    .status-pill-primary {
+      background-color: var(--accent-soft);
+      color: #1d4ed8;
+      border-color: var(--accent-border);
+    }
+
+    .status-pill-success {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border-color: var(--success-border);
+    }
+
+    .status-pill-danger {
+      background-color: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .status-pill-warning {
+      background-color: var(--warning-bg);
+      color: var(--warning-text);
+      border-color: var(--warning-border);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-dot-success {
+      background-color: var(--success-solid);
+    }
+
+    .status-dot-danger {
+      background-color: var(--danger-solid);
+    }
+
+    .status-dot-primary {
+      background-color: var(--accent);
+    }
+
+    .status-dot-neutral {
+      background-color: #94a3b8;
+    }
+
+    /* Alerts & Banners */
+    .inline-banner {
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 0.875rem;
+      border: 1px solid var(--border-color);
+    }
+
+    .inline-banner-success {
+      background-color: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success-text);
+    }
+
+    .inline-banner-danger {
+      background-color: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .inline-banner-neutral {
+      background-color: var(--bg-canvas);
+      border-color: var(--border-color);
+      color: var(--text-secondary);
+    }
+
+    .empty-state {
+      border: 1px dashed var(--border-strong);
+      border-radius: 8px;
+      padding: 28px 20px;
+      text-align: left;
+      background-color: var(--bg-canvas);
+      color: var(--text-secondary);
+    }
+
+    .empty-state-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .empty-state-desc {
+      font-size: 0.835rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Checkout Summary Metrics */
+    .order-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      padding: 16px 0;
+    }
+
+    @media (max-width: 767.98px) {
+      .order-meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .order-meta-item {
+      min-width: 0;
+    }
+
+    .order-meta-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .order-meta-value {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
       word-break: break-word;
     }
-    .table-sm td, .table-sm th { vertical-align: middle; }
-    .nav-tabs .nav-link { font-weight: 500; color: #475569; }
-    .nav-tabs .nav-link.active { font-weight: 700; color: #0d6efd; }
+
+    /* SQLi Comparison Columns */
+    .sqli-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-top-width: 3px;
+      border-radius: 10px;
+      padding: 20px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sqli-panel-vuln {
+      border-top-color: var(--danger-solid);
+    }
+
+    .sqli-panel-safe {
+      border-top-color: var(--success-solid);
+    }
+
+    .sqli-table-scroll {
+      max-height: 310px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+    }
+
+    .sqli-table-scroll .table-clean thead th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      border-top: none;
+    }
+
+    .status-kv-list {
+      border-top: 1px solid var(--border-color);
+      margin-top: 12px;
+    }
+
+    .status-kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.875rem;
+    }
+
+    .status-kv-label {
+      color: var(--text-muted);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .status-kv-value {
+      color: var(--text-primary);
+      font-weight: 500;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    /* Technical Detail Popover (Hover + Click) */
+    .tech-popover {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .tech-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px 0 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.775rem;
+      font-weight: 500;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .tech-trigger:hover,
+    .tech-trigger:focus-visible {
+      background-color: var(--bg-subtle);
+      border-color: #94a3b8;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .tech-popover.is-pinned .tech-trigger {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    .tech-trigger-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .tech-popover.is-pinned .tech-trigger-icon {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .tech-popover-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(540px, calc(100vw - 32px));
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      z-index: 1080;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(-4px);
+      transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+    }
+
+    /* Invisible hover bridge between trigger and popover */
+    .tech-popover-panel::before {
+      content: "";
+      position: absolute;
+      top: -12px;
+      left: 0;
+      right: 0;
+      height: 12px;
+    }
+
+    .tech-popover.is-open .tech-popover-panel {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .tech-popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background-color: var(--bg-canvas);
+      border-bottom: 1px solid var(--border-color);
+      border-radius: 10px 10px 0 0;
+    }
+
+    .tech-popover-title {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .tech-popover-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tech-mini-btn {
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .tech-mini-btn:hover {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .tech-popover-body {
+      padding: 12px 14px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    .tech-section-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .tech-code {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-family: "JetBrains Mono", "Cascadia Code", Consolas, Monaco, monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 0;
+    }
+
+    .tech-code+.tech-section-label {
+      margin-top: 12px;
+    }
+
+    .pagination-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-color);
+      margin-top: 12px;
+    }
+
+    .health-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.835rem;
+      color: var(--text-secondary);
+    }
+
+    @media (max-width: 575.98px) {
+
+      .app-header-inner,
+      .app-main {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+
+      .brand-subtitle {
+        display: none;
+      }
+    }
   </style>
 </head>
+
 <body>
-  <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
-    <div class="container-fluid px-4">
-      <span class="navbar-brand">Classic-Scale-DB</span>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="brand-group">
+        <span class="brand-title">Classic-Scale-DB</span>
+        <span class="brand-subtitle">Manajemen Order &amp; Audit Database Skala Besar</span>
+      </div>
       <div class="d-flex align-items-center gap-2">
-        <span id="navUserBadge" class="badge text-bg-secondary fs-6">Belum Login</span>
-        <button id="btnNavLogout" class="btn btn-outline-light btn-sm d-none" onclick="doLogout()">Logout</button>
+        <span id="navUserBadge" class="status-pill status-pill-neutral">
+          <span class="status-dot status-dot-neutral"></span>Belum Login
+        </span>
+        <button id="btnNavLogout" class="btn btn-neutral btn-sm d-none" type="button"
+          onclick="doLogout()">Logout</button>
       </div>
     </div>
-  </nav>
+  </header>
 
-  <div class="container-fluid px-4 pb-5">
-    <div id="globalAlert" class="alert d-none" role="alert"></div>
+  <main class="app-main">
+    <div id="globalAlert" class="alert d-none mb-3 py-2 px-3" role="alert"></div>
 
     <!-- Tab Navigasi -->
-    <ul class="nav nav-tabs mb-3" id="mainTabs" role="tablist">
-      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-login" type="button">1. Login</button></li>
-      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-products" type="button" onclick="loadProducts()">2. Products (CRUD)</button></li>
-      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-customers" type="button" onclick="loadCustomers()">3. Customers (CRUD)</button></li>
-      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-orderdetails" type="button" onclick="loadOrderDetails()">4. Cari OrderDetails (1 Juta)</button></li>
-      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-checkout" type="button">5. Transaksi Checkout</button></li>
-      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-reports" type="button" onclick="loadReports()">6. Laporan Agregasi</button></li>
-      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-security" type="button" onclick="loadAuditLogs()">7. Demo Keamanan</button></li>
+    <ul class="nav nav-tabs nav-tabs-clean" id="mainTabs" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-login"
+          type="button">1. Login</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-products" type="button"
+          onclick="loadProducts()">2. Products</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-customers" type="button"
+          onclick="loadCustomers()">3. Customers</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-orderdetails"
+          type="button" onclick="loadOrderDetails()">4. OrderDetails (1 Juta)</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-checkout" type="button">5.
+          Transaksi Checkout</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-reports" type="button"
+          onclick="loadReports()">6. Laporan Agregasi</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-security" type="button"
+          onclick="loadAuditLogs()">7. Demo Keamanan</button></li>
     </ul>
 
     <div class="tab-content">
@@ -54,33 +736,49 @@
       <div class="tab-pane fade show active" id="tab-login">
         <div class="row g-4">
           <div class="col-md-5">
-            <div class="card p-4">
-              <h5 class="card-title mb-3">Login Multi-Role (Bcrypt + JWT)</h5>
+            <div class="surface-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Login Multi-Role</h2>
+                  <p class="panel-subtitle">Autentikasi Bcrypt dengan token JWT pada HttpOnly cookie.</p>
+                </div>
+              </div>
               <form id="loginForm" onsubmit="doLogin(event)">
                 <div class="mb-3">
-                  <label class="form-label">Username</label>
+                  <label class="form-label" for="loginUsername">Username</label>
                   <input type="text" id="loginUsername" class="form-control" required placeholder="admin1" />
                 </div>
                 <div class="mb-3">
-                  <label class="form-label">Password</label>
+                  <label class="form-label" for="loginPassword">Password</label>
                   <input type="password" id="loginPassword" class="form-control" required placeholder="Admin123!" />
                 </div>
                 <button type="submit" class="btn btn-primary w-100">Masuk</button>
               </form>
-              <hr />
-              <div class="small text-muted mb-2">Isi cepat akun demo:</div>
+              <hr class="section-divider" />
+              <div class="small text-secondary mb-2">Isi cepat akun demo:</div>
               <div class="d-flex flex-wrap gap-2">
-                <button class="btn btn-outline-danger btn-sm" onclick="fillLogin('admin1','Admin123!')">admin1 (admin)</button>
-                <button class="btn btn-outline-primary btn-sm" onclick="fillLogin('operator1','Operator123!')">operator1 (operator)</button>
-                <button class="btn btn-outline-success btn-sm" onclick="fillLogin('manager1','Manager123!')">manager1 (manager)</button>
+                <button type="button" class="btn btn-neutral btn-sm" onclick="fillLogin('admin1','Admin123!')">admin1
+                  (admin)</button>
+                <button type="button" class="btn btn-neutral btn-sm"
+                  onclick="fillLogin('operator1','Operator123!')">operator1 (operator)</button>
+                <button type="button" class="btn btn-neutral btn-sm"
+                  onclick="fillLogin('manager1','Manager123!')">manager1 (manager)</button>
               </div>
             </div>
           </div>
           <div class="col-md-7">
-            <div class="card p-4 h-100">
-              <h5 class="card-title mb-3">Status Sesi & Koneksi Least Privilege</h5>
-              <div id="sessionInfo" class="mb-3 text-muted">Belum ada sesi aktif. Silakan login untuk mengakses fitur aplikasi.</div>
-              <div id="healthInfo" class="small"></div>
+            <div class="surface-panel h-100 d-flex flex-column justify-content-between">
+              <div>
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Status Sesi &amp; Koneksi Database</h2>
+                    <p class="panel-subtitle">Informasi peran pengguna aktif dan koneksi pool least-privilege.</p>
+                  </div>
+                </div>
+                <div id="sessionInfo" class="mb-3 text-secondary">Belum ada sesi aktif. Silakan login untuk mengakses
+                  fitur aplikasi.</div>
+              </div>
+              <div id="healthInfo" class="health-strip">Memeriksa status database...</div>
             </div>
           </div>
         </div>
@@ -88,23 +786,25 @@
 
       <!-- TAB 2: PRODUCTS CRUD -->
       <div class="tab-pane fade" id="tab-products">
-        <div class="row g-3">
+        <div class="row g-4">
           <div class="col-lg-4">
-            <div class="card p-3">
-              <h6 class="fw-bold mb-3" id="prodFormTitle">Tambah Produk Baru</h6>
+            <div class="surface-panel-compact">
+              <div class="panel-header mb-3">
+                <h2 class="panel-title" id="prodFormTitle">Tambah Produk Baru</h2>
+              </div>
               <form id="productForm" onsubmit="saveProduct(event)">
                 <input type="hidden" id="prodEditMode" value="create" />
                 <div class="mb-2">
-                  <label class="form-label small mb-1">Product Code</label>
+                  <label class="form-label" for="pCode">Product Code</label>
                   <input id="pCode" class="form-control form-control-sm" required placeholder="TST_0001" />
                 </div>
                 <div class="mb-2">
-                  <label class="form-label small mb-1">Product Name</label>
+                  <label class="form-label" for="pName">Product Name</label>
                   <input id="pName" class="form-control form-control-sm" required placeholder="2026 Classic Coupe" />
                 </div>
                 <div class="row g-2 mb-2">
                   <div class="col-7">
-                    <label class="form-label small mb-1">Product Line</label>
+                    <label class="form-label" for="pLine">Product Line</label>
                     <select id="pLine" class="form-select form-select-sm">
                       <option value="Classic Cars">Classic Cars</option>
                       <option value="Vintage Cars">Vintage Cars</option>
@@ -117,63 +817,77 @@
                     </select>
                   </div>
                   <div class="col-5">
-                    <label class="form-label small mb-1">Scale</label>
+                    <label class="form-label" for="pScale">Scale</label>
                     <input id="pScale" class="form-control form-control-sm" value="1:18" required />
                   </div>
                 </div>
                 <div class="mb-2">
-                  <label class="form-label small mb-1">Vendor</label>
+                  <label class="form-label" for="pVendor">Vendor</label>
                   <input id="pVendor" class="form-control form-control-sm" value="Classic Metal Creations" required />
                 </div>
                 <div class="mb-2">
-                  <label class="form-label small mb-1">Description</label>
-                  <textarea id="pDesc" class="form-control form-control-sm" rows="2" required>Miniatur die-cast presisi tinggi.</textarea>
+                  <label class="form-label" for="pDesc">Description</label>
+                  <textarea id="pDesc" class="form-control form-control-sm" rows="2"
+                    required>Miniatur die-cast presisi tinggi.</textarea>
                 </div>
                 <div class="row g-2 mb-3">
                   <div class="col-4">
-                    <label class="form-label small mb-1">Stock</label>
-                    <input id="pStock" type="number" min="0" class="form-control form-control-sm" value="500" required />
+                    <label class="form-label" for="pStock">Stock</label>
+                    <input id="pStock" type="number" min="0" class="form-control form-control-sm" value="500"
+                      required />
                   </div>
                   <div class="col-4">
-                    <label class="form-label small mb-1">Buy Price</label>
-                    <input id="pBuy" type="number" step="0.01" min="0" class="form-control form-control-sm" value="50.00" required />
+                    <label class="form-label" for="pBuy">Buy Price</label>
+                    <input id="pBuy" type="number" step="0.01" min="0" class="form-control form-control-sm"
+                      value="50.00" required />
                   </div>
                   <div class="col-4">
-                    <label class="form-label small mb-1">MSRP</label>
-                    <input id="pMsrp" type="number" step="0.01" min="0" class="form-control form-control-sm" value="95.00" required />
+                    <label class="form-label" for="pMsrp">MSRP</label>
+                    <input id="pMsrp" type="number" step="0.01" min="0" class="form-control form-control-sm"
+                      value="95.00" required />
                   </div>
                 </div>
                 <div class="d-flex gap-2">
                   <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Simpan</button>
-                  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetProductForm()">Reset</button>
+                  <button type="button" class="btn btn-neutral btn-sm" onclick="resetProductForm()">Reset</button>
                 </div>
               </form>
             </div>
           </div>
 
           <div class="col-lg-8">
-            <div class="card p-3">
+            <div class="surface-panel-compact">
               <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
                 <div class="d-flex gap-2">
-                  <input id="prodSearch" class="form-control form-control-sm" placeholder="Cari kode/nama produk..." style="width:220px" />
-                  <button class="btn btn-sm btn-primary" onclick="prodPage=1; loadProducts()">Cari</button>
+                  <input id="prodSearch" class="form-control form-control-sm" placeholder="Cari kode/nama produk..."
+                    style="width:240px" />
+                  <button type="button" class="btn btn-sm btn-primary"
+                    onclick="prodPage=1; loadProducts()">Cari</button>
                 </div>
-                <div class="small text-muted" id="prodMeta">-</div>
+                <div class="small text-secondary" id="prodMeta">-</div>
               </div>
               <div class="table-responsive">
-                <table class="table table-sm table-hover">
-                  <thead class="table-light">
+                <table class="table table-clean">
+                  <thead>
                     <tr>
-                      <th>Kode</th><th>Nama</th><th>Line</th><th class="text-end">Stok</th><th class="text-end">Buy</th><th class="text-end">MSRP</th><th>Aksi</th>
+                      <th>Kode</th>
+                      <th>Nama</th>
+                      <th>Line</th>
+                      <th class="text-end">Stok</th>
+                      <th class="text-end">Buy ($)</th>
+                      <th class="text-end">MSRP ($)</th>
+                      <th>Aksi</th>
                     </tr>
                   </thead>
                   <tbody id="prodTableBody"></tbody>
                 </table>
               </div>
-              <div class="d-flex justify-content-between align-items-center mt-2">
-                <button class="btn btn-sm btn-outline-secondary" onclick="if(prodPage>1){prodPage--; loadProducts();}">Sebelumnya</button>
-                <span id="prodPageInfo" class="small">Halaman 1</span>
-                <button class="btn btn-sm btn-outline-secondary" onclick="prodPage++; loadProducts();">Berikutnya</button>
+              <div class="pagination-bar">
+                <button type="button" class="btn btn-sm btn-neutral"
+                  onclick="if(prodPage>1){prodPage--; loadProducts();}">Sebelumnya</button>
+                <span id="prodPageInfo" class="small text-secondary">Halaman 1</span>
+                <button type="button" class="btn btn-sm btn-neutral"
+                  onclick="prodPage++; loadProducts();">Berikutnya</button>
               </div>
             </div>
           </div>
@@ -182,75 +896,85 @@
 
       <!-- TAB 3: CUSTOMERS CRUD -->
       <div class="tab-pane fade" id="tab-customers">
-        <div class="row g-3">
+        <div class="row g-4">
           <div class="col-lg-4">
-            <div class="card p-3">
-              <h6 class="fw-bold mb-3" id="custFormTitle">Tambah Pelanggan Baru (Auto AES Phone)</h6>
+            <div class="surface-panel-compact">
+              <div class="panel-header mb-3">
+                <div>
+                  <h2 class="panel-title" id="custFormTitle">Tambah Pelanggan Baru</h2>
+                  <p class="panel-subtitle">Nomor telepon dienkripsi otomatis dengan AES.</p>
+                </div>
+              </div>
               <form id="customerForm" onsubmit="saveCustomer(event)">
                 <input type="hidden" id="custEditId" value="" />
                 <div class="mb-2">
-                  <label class="form-label small mb-1">Nama Pelanggan / Perusahaan</label>
+                  <label class="form-label" for="cName">Nama Pelanggan / Perusahaan</label>
                   <input id="cName" class="form-control form-control-sm" required placeholder="Nusantara Diecast" />
                 </div>
                 <div class="row g-2 mb-2">
                   <div class="col-6">
-                    <label class="form-label small mb-1">Nama Depan</label>
+                    <label class="form-label" for="cFirst">Nama Depan</label>
                     <input id="cFirst" class="form-control form-control-sm" required placeholder="Budi" />
                   </div>
                   <div class="col-6">
-                    <label class="form-label small mb-1">Nama Belakang</label>
+                    <label class="form-label" for="cLast">Nama Belakang</label>
                     <input id="cLast" class="form-control form-control-sm" required placeholder="Santoso" />
                   </div>
                 </div>
                 <div class="mb-2">
-                  <label class="form-label small mb-1">Phone (otomatis dienkripsi AES)</label>
+                  <label class="form-label" for="cPhone">Phone (Auto AES)</label>
                   <input id="cPhone" class="form-control form-control-sm" required placeholder="+62-812-3456-7890" />
                 </div>
                 <div class="mb-2">
-                  <label class="form-label small mb-1">Alamat 1</label>
+                  <label class="form-label" for="cAddr1">Alamat 1</label>
                   <input id="cAddr1" class="form-control form-control-sm" required placeholder="Jl. Sudirman No. 10" />
                 </div>
                 <div class="row g-2 mb-2">
                   <div class="col-6">
-                    <label class="form-label small mb-1">Kota</label>
+                    <label class="form-label" for="cCity">Kota</label>
                     <input id="cCity" class="form-control form-control-sm" required placeholder="Jakarta" />
                   </div>
                   <div class="col-6">
-                    <label class="form-label small mb-1">Negara</label>
+                    <label class="form-label" for="cCountry">Negara</label>
                     <input id="cCountry" class="form-control form-control-sm" required placeholder="Indonesia" />
                   </div>
                 </div>
                 <div class="mb-3">
-                  <label class="form-label small mb-1">Credit Limit</label>
-                  <input id="cCredit" type="number" step="0.01" min="0" class="form-control form-control-sm" value="75000" />
+                  <label class="form-label" for="cCredit">Credit Limit</label>
+                  <input id="cCredit" type="number" step="0.01" min="0" class="form-control form-control-sm"
+                    value="75000" />
                 </div>
                 <div class="d-flex gap-2">
                   <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Simpan</button>
-                  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetCustomerForm()">Reset</button>
+                  <button type="button" class="btn btn-neutral btn-sm" onclick="resetCustomerForm()">Reset</button>
                 </div>
               </form>
             </div>
           </div>
 
           <div class="col-lg-8">
-            <div class="card p-3">
-              <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+            <div class="surface-panel-compact">
+              <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
                 <div class="d-flex gap-2">
-                  <input id="custSearch" class="form-control form-control-sm" placeholder="Cari nama/kota/negara..." style="width:220px" />
-                  <button class="btn btn-sm btn-primary" onclick="custPage=1; loadCustomers()">Cari</button>
+                  <input id="custSearch" class="form-control form-control-sm" placeholder="Cari nama/kota/negara..."
+                    style="width:240px" />
+                  <button type="button" class="btn btn-sm btn-primary"
+                    onclick="custPage=1; loadCustomers()">Cari</button>
                 </div>
-                <span id="custSourceBadge" class="badge text-bg-info">Sumber: -</span>
+                <span id="custSourceBadge" class="status-pill status-pill-neutral">Sumber: -</span>
               </div>
               <div class="table-responsive">
-                <table class="table table-sm table-hover">
-                  <thead class="table-light" id="custTableHead"></thead>
+                <table class="table table-clean">
+                  <thead id="custTableHead"></thead>
                   <tbody id="custTableBody"></tbody>
                 </table>
               </div>
-              <div class="d-flex justify-content-between align-items-center mt-2">
-                <button class="btn btn-sm btn-outline-secondary" onclick="if(custPage>1){custPage--; loadCustomers();}">Sebelumnya</button>
-                <span id="custPageInfo" class="small">Halaman 1</span>
-                <button class="btn btn-sm btn-outline-secondary" onclick="custPage++; loadCustomers();">Berikutnya</button>
+              <div class="pagination-bar">
+                <button type="button" class="btn btn-sm btn-neutral"
+                  onclick="if(custPage>1){custPage--; loadCustomers();}">Sebelumnya</button>
+                <span id="custPageInfo" class="small text-secondary">Halaman 1</span>
+                <button type="button" class="btn btn-sm btn-neutral"
+                  onclick="custPage++; loadCustomers();">Berikutnya</button>
               </div>
             </div>
           </div>
@@ -259,20 +983,29 @@
 
       <!-- TAB 4: CARI ORDERDETAILS (1 JUTA BARIS + PAGINASI) -->
       <div class="tab-pane fade" id="tab-orderdetails">
-        <div class="card p-3">
-          <h6 class="fw-bold mb-3">Pencarian & Filter Berpaginasi pada orderdetails (&gt; 1 Juta Baris)</h6>
+        <div class="surface-panel-compact">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Pencarian OrderDetails (&gt; 1 Juta Baris)</h2>
+              <p class="panel-subtitle">Filter berpaginasi pada tabel transaksi skala besar.</p>
+            </div>
+            <div class="small text-secondary" id="odMeta">-</div>
+          </div>
           <div class="row g-2 mb-3">
             <div class="col-md-2">
-              <input id="odOrderNo" type="number" class="form-control form-control-sm" placeholder="orderNumber (mis. 100001)" />
+              <input id="odOrderNo" type="number" class="form-control form-control-sm"
+                placeholder="orderNumber (100001)" />
             </div>
             <div class="col-md-2">
-              <input id="odProdCode" class="form-control form-control-sm" placeholder="productCode (mis. S10_0008)" />
+              <input id="odProdCode" class="form-control form-control-sm" placeholder="productCode (S10_0008)" />
             </div>
             <div class="col-md-2">
-              <input id="odMinPrice" type="number" step="0.01" class="form-control form-control-sm" placeholder="min_price" />
+              <input id="odMinPrice" type="number" step="0.01" class="form-control form-control-sm"
+                placeholder="Min Price" />
             </div>
             <div class="col-md-2">
-              <input id="odMaxPrice" type="number" step="0.01" class="form-control form-control-sm" placeholder="max_price" />
+              <input id="odMaxPrice" type="number" step="0.01" class="form-control form-control-sm"
+                placeholder="Max Price" />
             </div>
             <div class="col-md-2">
               <select id="odPageSize" class="form-select form-select-sm">
@@ -281,24 +1014,32 @@
                 <option value="100">100 baris / hal</option>
               </select>
             </div>
-            <div class="col-md-2 d-flex gap-1">
-              <button class="btn btn-primary btn-sm flex-grow-1" onclick="odPage=1; loadOrderDetails()">Filter</button>
-              <button class="btn btn-outline-secondary btn-sm" onclick="resetOdFilter()">Reset</button>
+            <div class="col-md-2 d-flex gap-2">
+              <button type="button" class="btn btn-primary btn-sm flex-grow-1"
+                onclick="odPage=1; loadOrderDetails()">Filter</button>
+              <button type="button" class="btn btn-neutral btn-sm" onclick="resetOdFilter()">Reset</button>
             </div>
           </div>
-          <div class="small text-muted mb-2" id="odMeta">-</div>
           <div class="table-responsive">
-            <table class="table table-sm table-striped">
-              <thead class="table-light">
-                <tr><th>Order #</th><th>Product Code</th><th class="text-end">Qty</th><th class="text-end">Price Each</th><th class="text-end">Line #</th></tr>
+            <table class="table table-clean">
+              <thead>
+                <tr>
+                  <th>Order #</th>
+                  <th>Product Code</th>
+                  <th class="text-end">Qty</th>
+                  <th class="text-end">Price Each ($)</th>
+                  <th class="text-end">Line #</th>
+                </tr>
               </thead>
               <tbody id="odTableBody"></tbody>
             </table>
           </div>
-          <div class="d-flex justify-content-between align-items-center mt-2">
-            <button class="btn btn-sm btn-outline-secondary" onclick="if(odPage>1){odPage--; loadOrderDetails();}">Sebelumnya</button>
-            <span id="odPageInfo" class="small">Halaman 1</span>
-            <button class="btn btn-sm btn-outline-secondary" onclick="odPage++; loadOrderDetails();">Berikutnya</button>
+          <div class="pagination-bar">
+            <button type="button" class="btn btn-sm btn-neutral"
+              onclick="if(odPage>1){odPage--; loadOrderDetails();}">Sebelumnya</button>
+            <span id="odPageInfo" class="small text-secondary">Halaman 1</span>
+            <button type="button" class="btn btn-sm btn-neutral"
+              onclick="odPage++; loadOrderDetails();">Berikutnya</button>
           </div>
         </div>
       </div>
@@ -306,35 +1047,78 @@
       <!-- TAB 5: TRANSAKSI CHECKOUT ACID -->
       <div class="tab-pane fade" id="tab-checkout">
         <div class="row g-4">
-          <div class="col-md-5">
-            <div class="card p-4">
-              <h5 class="card-title mb-3">Checkout Order (Transaksi ACID Multi-Tabel)</h5>
-              <p class="small text-muted">Mengunci stok produk dengan <code>SELECT ... FOR UPDATE</code>, mengurangi stok di <code>products</code>, lalu menyisipkan baris ke <code>orders</code> &amp; <code>orderdetails</code> dalam satu transaksi.</p>
-              <form onsubmit="doCheckout(event)">
+          <div class="col-lg-5">
+            <div class="surface-panel">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Checkout Order</h2>
+                  <p class="panel-subtitle">Transaksi ACID multi-tabel: mengunci stok produk, mengurangi stok, lalu
+                    mencatat pesanan secara atomik.</p>
+                </div>
+              </div>
+              <form id="checkoutForm" onsubmit="doCheckout(event)">
                 <div class="mb-3">
-                  <label class="form-label">Customer Number</label>
-                  <input id="coCustNo" type="number" class="form-control" value="10001" required />
+                  <label class="form-label" for="coCustNo">Customer Number</label>
+                  <input id="coCustNo" type="number" min="1" class="form-control" value="10001" required />
                 </div>
                 <div class="mb-3">
-                  <label class="form-label">Product Code</label>
+                  <label class="form-label" for="coProdCode">Product Code</label>
                   <input id="coProdCode" class="form-control" value="S10_0008" required />
                 </div>
                 <div class="mb-3">
-                  <label class="form-label">Quantity Ordered</label>
+                  <label class="form-label" for="coQty">Quantity Ordered</label>
                   <input id="coQty" type="number" min="1" class="form-control" value="2" required />
                 </div>
-                <div class="mb-3">
-                  <label class="form-label">Comments (opsional)</label>
+                <div class="mb-4">
+                  <label class="form-label" for="coComments">Catatan Pesanan (opsional)</label>
                   <input id="coComments" class="form-control" placeholder="Pesanan prioritas web" />
                 </div>
-                <button type="submit" class="btn btn-success w-100">Proses Checkout ACID</button>
+                <button id="btnCheckoutSubmit" type="submit" class="btn btn-primary w-100">Proses Checkout ACID</button>
               </form>
             </div>
           </div>
-          <div class="col-md-7">
-            <div class="card p-4 h-100">
-              <h6 class="fw-bold mb-2">Hasil Transaksi</h6>
-              <div id="checkoutResult" class="code-box">Belum ada transaksi yang dikirim.</div>
+
+          <div class="col-lg-7">
+            <div class="surface-panel h-100">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Ringkasan Pesanan</h2>
+                  <p class="panel-subtitle" id="checkoutSubtitle">Detail pesanan akan ditampilkan di sini setelah
+                    transaksi diproses.</p>
+                </div>
+
+                <!-- Trigger Popover Detail Teknis (JSON Mentah) -->
+                <div id="checkoutTechPopover" class="tech-popover d-none">
+                  <button type="button" class="tech-trigger" aria-expanded="false" aria-controls="checkoutTechPanel"
+                    title="Arahkan kursor atau klik untuk melihat respons JSON mentah">
+                    <span class="tech-trigger-icon" aria-hidden="true">i</span>
+                    <span>Detail Teknis</span>
+                  </button>
+                  <div id="checkoutTechPanel" class="tech-popover-panel" role="dialog"
+                    aria-label="Detail Teknis Checkout">
+                    <div class="tech-popover-head">
+                      <span class="tech-popover-title">Respons JSON Mentah</span>
+                      <div class="tech-popover-actions">
+                        <button type="button" class="tech-mini-btn"
+                          onclick="copyTechContent('checkoutRawJson', this)">Salin</button>
+                        <button type="button" class="tech-mini-btn"
+                          onclick="closeTechPopover('checkoutTechPopover')">Tutup</button>
+                      </div>
+                    </div>
+                    <div class="tech-popover-body">
+                      <pre id="checkoutRawJson" class="tech-code"></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="checkoutResult">
+                <div class="empty-state">
+                  <div class="empty-state-title">Belum ada transaksi yang dikirim</div>
+                  <p class="empty-state-desc">Lengkapi formulir checkout di samping, lalu klik <strong>Proses Checkout
+                      ACID</strong> untuk melihat ringkasan pesanan dan sisa stok terbaru.</p>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -344,24 +1128,32 @@
       <div class="tab-pane fade" id="tab-reports">
         <div class="row g-4">
           <div class="col-lg-6">
-            <div class="card p-3">
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <h6 class="fw-bold mb-0">Penjualan Bulanan</h6>
+            <div class="surface-panel-compact">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                  <h2 class="panel-title">Penjualan Bulanan</h2>
+                  <div class="small text-secondary mt-1" id="repMonthlyMeta">-</div>
+                </div>
                 <div class="d-flex gap-2">
-                  <select id="repYear" class="form-select form-select-sm" style="width:100px" onchange="loadMonthlySales()">
+                  <select id="repYear" class="form-select form-select-sm" style="width:100px"
+                    onchange="loadMonthlySales()">
                     <option value="2023">2023</option>
                     <option value="2024">2024</option>
                     <option value="2025" selected>2025</option>
                     <option value="2026">2026</option>
                   </select>
-                  <button class="btn btn-sm btn-primary" onclick="loadMonthlySales()">Muat</button>
+                  <button type="button" class="btn btn-sm btn-primary" onclick="loadMonthlySales()">Muat</button>
                 </div>
               </div>
-              <div class="small text-muted mb-2" id="repMonthlyMeta">-</div>
-              <div class="table-responsive">
-                <table class="table table-sm table-striped">
-                  <thead class="table-light">
-                    <tr><th>Bulan</th><th class="text-end">Total Order</th><th class="text-end">Total Qty</th><th class="text-end">Omzet ($)</th></tr>
+              <div class="table-responsive mt-3">
+                <table class="table table-clean">
+                  <thead>
+                    <tr>
+                      <th>Bulan</th>
+                      <th class="text-end">Total Order</th>
+                      <th class="text-end">Total Qty</th>
+                      <th class="text-end">Omzet ($)</th>
+                    </tr>
                   </thead>
                   <tbody id="repMonthlyBody"></tbody>
                 </table>
@@ -370,16 +1162,24 @@
           </div>
 
           <div class="col-lg-6">
-            <div class="card p-3">
-              <div class="d-flex justify-content-between align-items-center mb-3">
-                <h6 class="fw-bold mb-0">Top 10 Produk Terlaris</h6>
-                <button class="btn btn-sm btn-primary" onclick="loadTopProducts()">Refresh</button>
+            <div class="surface-panel-compact">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                  <h2 class="panel-title">Top 10 Produk Terlaris</h2>
+                  <div class="small text-secondary mt-1" id="repTopMeta">-</div>
+                </div>
+                <button type="button" class="btn btn-sm btn-primary" onclick="loadTopProducts()">Refresh</button>
               </div>
-              <div class="small text-muted mb-2" id="repTopMeta">-</div>
-              <div class="table-responsive">
-                <table class="table table-sm table-striped">
-                  <thead class="table-light">
-                    <tr><th>#</th><th>Kode</th><th>Nama Produk</th><th class="text-end">Terjual</th><th class="text-end">Omzet ($)</th></tr>
+              <div class="table-responsive mt-3">
+                <table class="table table-clean">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Kode</th>
+                      <th>Nama Produk</th>
+                      <th class="text-end">Terjual</th>
+                      <th class="text-end">Omzet ($)</th>
+                    </tr>
                   </thead>
                   <tbody id="repTopBody"></tbody>
                 </table>
@@ -391,43 +1191,145 @@
 
       <!-- TAB 7: DEMO KEAMANAN (SQLI + AUDIT LOGS) -->
       <div class="tab-pane fade" id="tab-security">
-        <div class="card p-3 mb-4">
-          <h6 class="fw-bold mb-2">Demo SQL Injection: Rentan (String Concatenation) vs Aman (Prepared Statement)</h6>
-          <div class="row g-2 align-items-center mb-3">
-            <div class="col-md-6">
-              <input id="sqliInput" class="form-control form-control-sm" value="' OR '1'='1" />
-            </div>
-            <div class="col-md-6 d-flex flex-wrap gap-2">
-              <button class="btn btn-danger btn-sm" onclick="runSqliDemo()">Uji Kedua Endpoint</button>
-              <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('sqliInput').value=&quot;' OR '1'='1&quot;">Payload SQLi</button>
-              <button class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('sqliInput').value='Carpenter Distributors'">Input Normal</button>
+        <div class="surface-panel mb-4">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Demo SQL Injection: Rentan vs Aman</h2>
+              <p class="panel-subtitle">Bandingkan dampak input berbahaya pada endpoint penggabungan string langsung
+                terhadap endpoint dengan Prepared Statement.</p>
             </div>
           </div>
-          <div class="row g-3">
+
+          <div class="row g-2 align-items-end mb-4">
             <div class="col-md-6">
-              <div class="border border-danger rounded p-3 bg-white">
-                <span class="badge text-bg-danger mb-2">RENTAN: /api/security/sqli-vulnerable</span>
-                <div id="sqliVulnOut" class="code-box">Klik "Uji Kedua Endpoint" untuk menjalankan demo.</div>
+              <label class="form-label" for="sqliInput">Input Nama Pelanggan / Payload Uji</label>
+              <input id="sqliInput" class="form-control" value="' OR '1'='1" />
+            </div>
+            <div class="col-md-6 d-flex flex-wrap gap-2">
+              <button id="btnRunSqli" type="button" class="btn btn-danger" onclick="runSqliDemo()">Uji Kedua
+                Endpoint</button>
+              <button type="button" class="btn btn-neutral" onclick="setSqliPreset('sqli')">Payload SQLi</button>
+              <button type="button" class="btn btn-neutral" onclick="setSqliPreset('normal')">Input Normal</button>
+            </div>
+          </div>
+
+          <div class="row g-4">
+            <!-- SISI KIRI: RENTAN -->
+            <div class="col-lg-6">
+              <div class="sqli-panel sqli-panel-vuln">
+                <div class="panel-header mb-3">
+                  <div>
+                    <h3 class="panel-title">Rentan (String Concatenation)</h3>
+                    <p class="panel-subtitle">Penggabungan input langsung ke query SQL</p>
+                  </div>
+
+                  <!-- Trigger Popover Query & JSON (Rentan) -->
+                  <div id="sqliVulnTechPopover" class="tech-popover d-none">
+                    <button type="button" class="tech-trigger" aria-expanded="false" aria-controls="sqliVulnTechPanel"
+                      title="Arahkan kursor atau klik untuk melihat Executed Query dan JSON">
+                      <span class="tech-trigger-icon" aria-hidden="true">!</span>
+                      <span>Lihat Query &amp; JSON</span>
+                    </button>
+                    <div id="sqliVulnTechPanel" class="tech-popover-panel" role="dialog"
+                      aria-label="Query dan JSON Endpoint Rentan">
+                      <div class="tech-popover-head">
+                        <span class="tech-popover-title">Detail Teknis — Endpoint Rentan</span>
+                        <div class="tech-popover-actions">
+                          <button type="button" class="tech-mini-btn"
+                            onclick="copyTechContent('sqliVulnRawJson', this)">Salin JSON</button>
+                          <button type="button" class="tech-mini-btn"
+                            onclick="closeTechPopover('sqliVulnTechPopover')">Tutup</button>
+                        </div>
+                      </div>
+                      <div class="tech-popover-body">
+                        <div class="tech-section-label">Executed SQL Query</div>
+                        <pre id="sqliVulnQueryCode" class="tech-code"></pre>
+                        <div class="tech-section-label">Respons JSON</div>
+                        <pre id="sqliVulnRawJson" class="tech-code"></pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="sqliVulnOut" class="flex-grow-1">
+                  <div class="empty-state">
+                    <div class="empty-state-title">Menunggu pengujian</div>
+                    <p class="empty-state-desc">Klik <strong>Uji Kedua Endpoint</strong> untuk melihat jumlah dan daftar
+                      data pelanggan yang bocor.</p>
+                  </div>
+                </div>
               </div>
             </div>
-            <div class="col-md-6">
-              <div class="border border-success rounded p-3 bg-white">
-                <span class="badge text-bg-success mb-2">AMAN: /api/security/sqli-safe</span>
-                <div id="sqliSafeOut" class="code-box">Klik "Uji Kedua Endpoint" untuk menjalankan demo.</div>
+
+            <!-- SISI KANAN: AMAN -->
+            <div class="col-lg-6">
+              <div class="sqli-panel sqli-panel-safe">
+                <div class="panel-header mb-3">
+                  <div>
+                    <h3 class="panel-title">Aman (Prepared Statement)</h3>
+                    <p class="panel-subtitle">Parameter diikat terpisah dari struktur query</p>
+                  </div>
+
+                  <!-- Trigger Popover Query & JSON (Aman) -->
+                  <div id="sqliSafeTechPopover" class="tech-popover d-none">
+                    <button type="button" class="tech-trigger" aria-expanded="false" aria-controls="sqliSafeTechPanel"
+                      title="Arahkan kursor atau klik untuk melihat Parameterized Query dan JSON">
+                      <span class="tech-trigger-icon" aria-hidden="true">!</span>
+                      <span>Lihat Query &amp; JSON</span>
+                    </button>
+                    <div id="sqliSafeTechPanel" class="tech-popover-panel" role="dialog"
+                      aria-label="Query dan JSON Endpoint Aman">
+                      <div class="tech-popover-head">
+                        <span class="tech-popover-title">Detail Teknis — Endpoint Aman</span>
+                        <div class="tech-popover-actions">
+                          <button type="button" class="tech-mini-btn"
+                            onclick="copyTechContent('sqliSafeRawJson', this)">Salin JSON</button>
+                          <button type="button" class="tech-mini-btn"
+                            onclick="closeTechPopover('sqliSafeTechPopover')">Tutup</button>
+                        </div>
+                      </div>
+                      <div class="tech-popover-body">
+                        <div class="tech-section-label">Parameterized SQL Query</div>
+                        <pre id="sqliSafeQueryCode" class="tech-code"></pre>
+                        <div class="tech-section-label">Respons JSON</div>
+                        <pre id="sqliSafeRawJson" class="tech-code"></pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="sqliSafeOut" class="flex-grow-1">
+                  <div class="empty-state">
+                    <div class="empty-state-title">Menunggu pengujian</div>
+                    <p class="empty-state-desc">Klik <strong>Uji Kedua Endpoint</strong> untuk melihat ringkasan
+                      proteksi Prepared Statement.</p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="card p-3">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <h6 class="fw-bold mb-0">20 Audit Log Terbaru (Tabel <code>audit_logs</code>)</h6>
-            <button class="btn btn-sm btn-outline-primary" onclick="loadAuditLogs()">Refresh Audit Logs</button>
+        <div class="surface-panel-compact">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <h2 class="panel-title">20 Audit Log Terbaru</h2>
+              <p class="panel-subtitle">Riwayat perubahan data otomatis dari tabel audit_logs.</p>
+            </div>
+            <button type="button" class="btn btn-sm btn-neutral" onclick="loadAuditLogs()">Refresh Audit Logs</button>
           </div>
           <div class="table-responsive">
-            <table class="table table-sm table-hover">
-              <thead class="table-light">
-                <tr><th>ID</th><th>Tabel</th><th>Aksi</th><th>Record ID</th><th>Changed By</th><th>Waktu</th><th>Detail</th></tr>
+            <table class="table table-clean">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Tabel</th>
+                  <th>Aksi</th>
+                  <th>Record ID</th>
+                  <th>Changed By</th>
+                  <th>Waktu</th>
+                  <th>Detail</th>
+                </tr>
               </thead>
               <tbody id="auditTableBody"></tbody>
             </table>
@@ -435,7 +1337,7 @@
         </div>
       </div>
     </div>
-  </div>
+  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
@@ -443,18 +1345,37 @@
     let prodPage = 1;
     let custPage = 1;
     let odPage = 1;
+    let productCache = {};
+    let customerCache = {};
+    let alertTimer = null;
 
     function escHtml(v) {
       if (v === null || v === undefined) return "";
-      return String(v).replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+      return String(v).replace(/[&<>"']/g, s => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[s]));
+    }
+
+    function formatCurrency(val) {
+      const num = Number(val);
+      if (Number.isNaN(num)) return "$0.00";
+      return "$" + num.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
     }
 
     function showAlert(msg, type = "info") {
       const box = document.getElementById("globalAlert");
-      box.className = `alert alert-${type}`;
+      box.className = `alert alert-${type} mb-3 py-2 px-3`;
       box.textContent = msg;
       box.classList.remove("d-none");
-      setTimeout(() => box.classList.add("d-none"), 6000);
+      if (alertTimer) clearTimeout(alertTimer);
+      alertTimer = setTimeout(() => box.classList.add("d-none"), 6000);
     }
 
     async function apiFetch(url, options = {}) {
@@ -465,11 +1386,124 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data.detail || `HTTP ${res.status}`);
+        const err = new Error(data.detail || `HTTP ${res.status}`);
+        err.status = res.status;
+        err.responseBody = data;
+        throw err;
       }
       return data;
     }
 
+    // --- TECHNICAL DETAIL POPOVER CONTROLLER (HOVER + CLICK) ---
+    function positionTechPopover(wrap) {
+      const panel = wrap.querySelector(".tech-popover-panel");
+      if (!panel) return;
+      panel.style.left = "";
+      panel.style.right = "0";
+      const rect = panel.getBoundingClientRect();
+      const pad = 16;
+      if (rect.left < pad) {
+        panel.style.right = "auto";
+        panel.style.left = "0";
+        const adjusted = panel.getBoundingClientRect();
+        if (adjusted.right > window.innerWidth - pad) {
+          const shift = adjusted.right - (window.innerWidth - pad);
+          panel.style.left = `${-shift}px`;
+        }
+      }
+    }
+
+    function openTechPopover(wrap, pin = false) {
+      if (!wrap) return;
+      if (wrap._closeTimer) {
+        clearTimeout(wrap._closeTimer);
+        wrap._closeTimer = null;
+      }
+      wrap.classList.add("is-open");
+      if (pin) wrap.classList.add("is-pinned");
+      const trigger = wrap.querySelector(".tech-trigger");
+      if (trigger) trigger.setAttribute("aria-expanded", "true");
+      positionTechPopover(wrap);
+    }
+
+    function closeTechPopover(wrapOrId) {
+      const wrap = typeof wrapOrId === "string" ? document.getElementById(wrapOrId) : wrapOrId;
+      if (!wrap) return;
+      if (wrap._closeTimer) {
+        clearTimeout(wrap._closeTimer);
+        wrap._closeTimer = null;
+      }
+      wrap.classList.remove("is-open", "is-pinned");
+      const trigger = wrap.querySelector(".tech-trigger");
+      if (trigger) trigger.setAttribute("aria-expanded", "false");
+    }
+
+    function initTechPopovers() {
+      document.querySelectorAll(".tech-popover").forEach(wrap => {
+        const trigger = wrap.querySelector(".tech-trigger");
+        if (!trigger) return;
+
+        wrap.addEventListener("mouseenter", () => {
+          openTechPopover(wrap, false);
+        });
+
+        wrap.addEventListener("mouseleave", () => {
+          if (wrap.classList.contains("is-pinned")) return;
+          wrap._closeTimer = setTimeout(() => {
+            if (!wrap.classList.contains("is-pinned")) {
+              closeTechPopover(wrap);
+            }
+          }, 160);
+        });
+
+        trigger.addEventListener("click", ev => {
+          ev.stopPropagation();
+          const alreadyPinned = wrap.classList.contains("is-pinned");
+          document.querySelectorAll(".tech-popover.is-open").forEach(other => {
+            if (other !== wrap) closeTechPopover(other);
+          });
+          if (alreadyPinned) {
+            closeTechPopover(wrap);
+          } else {
+            openTechPopover(wrap, true);
+          }
+        });
+      });
+
+      document.addEventListener("click", ev => {
+        document.querySelectorAll(".tech-popover.is-open").forEach(wrap => {
+          if (!wrap.contains(ev.target)) {
+            closeTechPopover(wrap);
+          }
+        });
+      });
+
+      document.addEventListener("keydown", ev => {
+        if (ev.key === "Escape") {
+          document.querySelectorAll(".tech-popover.is-open").forEach(closeTechPopover);
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        document.querySelectorAll(".tech-popover.is-open").forEach(positionTechPopover);
+      });
+    }
+
+    async function copyTechContent(preId, btnEl) {
+      const pre = document.getElementById(preId);
+      if (!pre) return;
+      const orig = btnEl.textContent;
+      try {
+        await navigator.clipboard.writeText(pre.textContent);
+        btnEl.textContent = "Tersalin";
+        setTimeout(() => { btnEl.textContent = orig; }, 1500);
+      } catch {
+        btnEl.textContent = "Gagal";
+        setTimeout(() => { btnEl.textContent = orig; }, 1500);
+      }
+    }
+
+    // --- AUTH & SESSION ---
     function fillLogin(u, p) {
       document.getElementById("loginUsername").value = u;
       document.getElementById("loginPassword").value = p;
@@ -481,22 +1515,27 @@
       const sessionInfo = document.getElementById("sessionInfo");
 
       if (currentUser) {
-        const roleColors = { admin: "danger", operator: "primary", manager: "success" };
-        badge.className = `badge text-bg-${roleColors[currentUser.role] || "secondary"} fs-6`;
-        badge.textContent = `${currentUser.username} (${currentUser.role})`;
+        const roleStyle = {
+          admin: { pill: "status-pill-danger", dot: "status-dot-danger" },
+          operator: { pill: "status-pill-primary", dot: "status-dot-primary" },
+          manager: { pill: "status-pill-success", dot: "status-dot-success" },
+        }[currentUser.role] || { pill: "status-pill-neutral", dot: "status-dot-neutral" };
+
+        badge.className = `status-pill ${roleStyle.pill}`;
+        badge.innerHTML = `<span class="status-dot ${roleStyle.dot}"></span>${escHtml(currentUser.username)} (${escHtml(currentUser.role)})`;
         logoutBtn.classList.remove("d-none");
         sessionInfo.innerHTML = `
-          <div class="alert alert-success mb-0">
+          <div class="inline-banner inline-banner-success">
             Login aktif sebagai <strong>${escHtml(currentUser.username)}</strong>
-            dengan role <span class="badge text-bg-dark">${escHtml(currentUser.role)}</span>
+            dengan peran <span class="mono-chip">${escHtml(currentUser.role)}</span>
             (Employee #${escHtml(currentUser.employeeNumber || "-")}).
-            Token JWT tersimpan pada <code>HttpOnly</code> cookie.
+            Token JWT tersimpan aman pada cookie <code>HttpOnly</code>.
           </div>`;
       } else {
-        badge.className = "badge text-bg-secondary fs-6";
-        badge.textContent = "Belum Login";
+        badge.className = "status-pill status-pill-neutral";
+        badge.innerHTML = `<span class="status-dot status-dot-neutral"></span>Belum Login`;
         logoutBtn.classList.add("d-none");
-        sessionInfo.textContent = "Belum ada sesi aktif. Silakan login untuk mengakses fitur aplikasi.";
+        sessionInfo.innerHTML = `<div class="inline-banner inline-banner-neutral">Belum ada sesi aktif. Silakan login untuk mengakses fitur aplikasi.</div>`;
       }
     }
 
@@ -528,10 +1567,11 @@
     async function checkSessionAndHealth() {
       try {
         const health = await apiFetch("/api/health");
-        document.getElementById("healthInfo").innerHTML =
-          `Status DB: <span class="badge text-bg-success">${escHtml(health.status)}</span> | ` +
-          `Database: <code>${escHtml(health.database)}</code> | ` +
-          `Akun Pool: <code>${escHtml(health.db_user)}</code>`;
+        document.getElementById("healthInfo").innerHTML = `
+          <span>Status DB: <span class="status-pill status-pill-success"><span class="status-dot status-dot-success"></span>${escHtml(health.status)}</span></span>
+          <span>Database: <span class="mono-chip">${escHtml(health.database)}</span></span>
+          <span>Akun Pool: <span class="mono-chip">${escHtml(health.db_user)}</span></span>
+        `;
       } catch (err) {
         document.getElementById("healthInfo").innerHTML = `<span class="text-danger">Koneksi DB bermasalah: ${escHtml(err.message)}</span>`;
       }
@@ -552,17 +1592,27 @@
         const data = await apiFetch(`/api/products?page=${prodPage}&page_size=15&search=${q}`);
         document.getElementById("prodMeta").textContent = `Total: ${data.total.toLocaleString()} produk`;
         document.getElementById("prodPageInfo").textContent = `Halaman ${data.page} / ${data.total_pages || 1}`;
+
+        productCache = {};
+        data.items.forEach(p => { productCache[p.productCode] = p; });
+
+        if (!data.items.length) {
+          document.getElementById("prodTableBody").innerHTML =
+            `<tr><td colspan="7" class="text-secondary py-3">Tidak ada produk yang cocok.</td></tr>`;
+          return;
+        }
+
         document.getElementById("prodTableBody").innerHTML = data.items.map(p => `
           <tr>
-            <td><code>${escHtml(p.productCode)}</code></td>
+            <td><span class="mono-chip">${escHtml(p.productCode)}</span></td>
             <td>${escHtml(p.productName)}</td>
-            <td>${escHtml(p.productLine)}</td>
-            <td class="text-end">${Number(p.quantityInStock).toLocaleString()}</td>
-            <td class="text-end">${Number(p.buyPrice).toFixed(2)}</td>
-            <td class="text-end">${Number(p.MSRP).toFixed(2)}</td>
+            <td class="text-secondary">${escHtml(p.productLine)}</td>
+            <td class="num-cell">${Number(p.quantityInStock).toLocaleString()}</td>
+            <td class="num-cell">${Number(p.buyPrice).toFixed(2)}</td>
+            <td class="num-cell">${Number(p.MSRP).toFixed(2)}</td>
             <td class="text-nowrap">
-              <button class="btn btn-outline-primary btn-sm py-0" onclick='editProduct(${JSON.stringify(p)})'>Edit</button>
-              <button class="btn btn-outline-danger btn-sm py-0" onclick="deleteProduct('${escHtml(p.productCode)}')">Hapus</button>
+              <button type="button" class="btn btn-neutral btn-sm py-0 px-2" onclick="editProductByCode('${escHtml(p.productCode)}')">Edit</button>
+              <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteProduct('${escHtml(p.productCode)}')">Hapus</button>
             </td>
           </tr>`).join("");
       } catch (err) {
@@ -570,7 +1620,9 @@
       }
     }
 
-    function editProduct(p) {
+    function editProductByCode(code) {
+      const p = productCache[code];
+      if (!p) return;
       document.getElementById("prodEditMode").value = "edit";
       document.getElementById("prodFormTitle").textContent = `Edit Produk: ${p.productCode}`;
       document.getElementById("pCode").value = p.productCode;
@@ -639,44 +1691,53 @@
         const q = encodeURIComponent(document.getElementById("custSearch").value.trim());
         const data = await apiFetch(`/api/customers?page=${custPage}&page_size=15&search=${q}`);
         const srcBadge = document.getElementById("custSourceBadge");
-        srcBadge.className = data.masked_for_role ? "badge text-bg-warning" : "badge text-bg-info";
+        srcBadge.className = data.masked_for_role ? "status-pill status-pill-warning" : "status-pill status-pill-primary";
         srcBadge.textContent = `Sumber: ${data.source} (${data.total.toLocaleString()} baris)`;
         document.getElementById("custPageInfo").textContent = `Halaman ${data.page} / ${data.total_pages || 1}`;
 
+        customerCache = {};
+        data.items.forEach(c => { customerCache[c.customerNumber] = c; });
+
         if (data.masked_for_role) {
           document.getElementById("custTableHead").innerHTML =
-            "<tr><th>ID</th><th>Nama</th><th>Kota</th><th>Negara</th><th>Sales Rep</th></tr>";
-          document.getElementById("custTableBody").innerHTML = data.items.map(c => `
-            <tr>
-              <td>${escHtml(c.customerNumber)}</td>
-              <td>${escHtml(c.customerName)}</td>
-              <td>${escHtml(c.city)}</td>
-              <td>${escHtml(c.country)}</td>
-              <td>${escHtml(c.salesRepEmployeeNumber || "-")}</td>
-            </tr>`).join("");
+            "<tr><th>ID</th><th>Nama</th><th>Kota</th><th>Negara</th><th class='text-end'>Sales Rep</th></tr>";
+          document.getElementById("custTableBody").innerHTML = data.items.length
+            ? data.items.map(c => `
+                <tr>
+                  <td class="num-cell text-start">${escHtml(c.customerNumber)}</td>
+                  <td class="fw-medium">${escHtml(c.customerName)}</td>
+                  <td>${escHtml(c.city)}</td>
+                  <td>${escHtml(c.country)}</td>
+                  <td class="num-cell">${escHtml(c.salesRepEmployeeNumber || "-")}</td>
+                </tr>`).join("")
+            : `<tr><td colspan="5" class="text-secondary py-3">Tidak ada pelanggan yang cocok.</td></tr>`;
         } else {
           document.getElementById("custTableHead").innerHTML =
-            "<tr><th>ID</th><th>Nama</th><th>Phone</th><th>AES Hex</th><th>Kota</th><th class='text-end'>Credit</th><th>Aksi</th></tr>";
-          document.getElementById("custTableBody").innerHTML = data.items.map(c => `
-            <tr>
-              <td>${escHtml(c.customerNumber)}</td>
-              <td>${escHtml(c.customerName)}</td>
-              <td>${escHtml(c.phone)}</td>
-              <td><code class="small">${escHtml(c.phoneEncryptedPreview || "-")}..</code></td>
-              <td>${escHtml(c.city)}, ${escHtml(c.country)}</td>
-              <td class="text-end">${c.creditLimit != null ? Number(c.creditLimit).toLocaleString() : "-"}</td>
-              <td class="text-nowrap">
-                <button class="btn btn-outline-primary btn-sm py-0" onclick='editCustomer(${JSON.stringify(c)})'>Edit</button>
-                <button class="btn btn-outline-danger btn-sm py-0" onclick="deleteCustomer(${c.customerNumber})">Hapus</button>
-              </td>
-            </tr>`).join("");
+            "<tr><th>ID</th><th>Nama</th><th>Phone</th><th>AES Hex</th><th>Lokasi</th><th class='text-end'>Credit ($)</th><th>Aksi</th></tr>";
+          document.getElementById("custTableBody").innerHTML = data.items.length
+            ? data.items.map(c => `
+                <tr>
+                  <td class="num-cell text-start">${escHtml(c.customerNumber)}</td>
+                  <td class="fw-medium">${escHtml(c.customerName)}</td>
+                  <td class="text-nowrap">${escHtml(c.phone)}</td>
+                  <td><span class="mono-chip">${escHtml(c.phoneEncryptedPreview || "-")}..</span></td>
+                  <td>${escHtml(c.city)}, ${escHtml(c.country)}</td>
+                  <td class="num-cell">${c.creditLimit != null ? Number(c.creditLimit).toLocaleString() : "-"}</td>
+                  <td class="text-nowrap">
+                    <button type="button" class="btn btn-neutral btn-sm py-0 px-2" onclick="editCustomerById(${Number(c.customerNumber)})">Edit</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="deleteCustomer(${Number(c.customerNumber)})">Hapus</button>
+                  </td>
+                </tr>`).join("")
+            : `<tr><td colspan="7" class="text-secondary py-3">Tidak ada pelanggan yang cocok.</td></tr>`;
         }
       } catch (err) {
         showAlert(`Gagal memuat customers: ${err.message}`, "warning");
       }
     }
 
-    function editCustomer(c) {
+    function editCustomerById(id) {
+      const c = customerCache[id];
+      if (!c) return;
       document.getElementById("custEditId").value = c.customerNumber;
       document.getElementById("custFormTitle").textContent = `Edit Pelanggan #${c.customerNumber}`;
       document.getElementById("cName").value = c.customerName || "";
@@ -692,7 +1753,7 @@
     function resetCustomerForm() {
       document.getElementById("customerForm").reset();
       document.getElementById("custEditId").value = "";
-      document.getElementById("custFormTitle").textContent = "Tambah Pelanggan Baru (Auto AES Phone)";
+      document.getElementById("custFormTitle").textContent = "Tambah Pelanggan Baru";
     }
 
     async function saveCustomer(e) {
@@ -764,38 +1825,147 @@
           `Ditemukan ${data.total.toLocaleString()} baris | Waktu query: ${data.query_time_ms} ms`;
         document.getElementById("odPageInfo").textContent =
           `Halaman ${data.page.toLocaleString()} / ${(data.total_pages || 1).toLocaleString()}`;
-        document.getElementById("odTableBody").innerHTML = data.items.map(r => `
-          <tr>
-            <td>${escHtml(r.orderNumber)}</td>
-            <td><code>${escHtml(r.productCode)}</code></td>
-            <td class="text-end">${escHtml(r.quantityOrdered)}</td>
-            <td class="text-end">${Number(r.priceEach).toFixed(2)}</td>
-            <td class="text-end">${escHtml(r.orderLineNumber)}</td>
-          </tr>`).join("");
+        document.getElementById("odTableBody").innerHTML = data.items.length
+          ? data.items.map(r => `
+              <tr>
+                <td class="num-cell text-start">${escHtml(r.orderNumber)}</td>
+                <td><span class="mono-chip">${escHtml(r.productCode)}</span></td>
+                <td class="num-cell">${Number(r.quantityOrdered).toLocaleString()}</td>
+                <td class="num-cell">${Number(r.priceEach).toFixed(2)}</td>
+                <td class="num-cell">${escHtml(r.orderLineNumber)}</td>
+              </tr>`).join("")
+          : `<tr><td colspan="5" class="text-secondary py-3">Tidak ada data orderdetails yang cocok.</td></tr>`;
       } catch (err) {
         showAlert(`Gagal memuat orderdetails: ${err.message}`, "warning");
       }
     }
 
-    // --- CHECKOUT ACID ---
+    // --- TAB 5: CHECKOUT ACID (RINGKASAN PESANAN BERSIH + DETAIL TEKNIS POPOVER) ---
+    function stockStatusPill(remaining) {
+      const n = Number(remaining);
+      if (Number.isNaN(n)) return `<span class="status-pill status-pill-neutral">-</span>`;
+      if (n <= 0) return `<span class="status-pill status-pill-danger">0 unit</span>`;
+      if (n < 20) return `<span class="status-pill status-pill-warning">${n.toLocaleString()} unit</span>`;
+      return `<span class="status-pill status-pill-success">${n.toLocaleString()} unit</span>`;
+    }
+
+    function renderCheckoutSummary(data) {
+      const items = Array.isArray(data.items) ? data.items : [];
+      const rowsHtml = items.length
+        ? items.map(item => `
+            <tr>
+              <td class="num-cell text-start text-secondary">${escHtml(item.orderLineNumber)}</td>
+              <td><span class="mono-chip">${escHtml(item.productCode)}</span></td>
+              <td class="num-cell">${Number(item.quantityOrdered).toLocaleString()}</td>
+              <td class="num-cell">${formatCurrency(item.priceEach)}</td>
+              <td class="num-cell fw-semibold">${formatCurrency(item.subtotal)}</td>
+              <td class="num-cell">${stockStatusPill(item.remainingStock)}</td>
+            </tr>`).join("")
+        : `<tr><td colspan="6" class="text-secondary py-3">Tidak ada item pesanan.</td></tr>`;
+
+      return `
+        <div class="inline-banner inline-banner-success mb-3">
+          ${escHtml(data.message || "Pesanan berhasil diproses dan disimpan.")}
+        </div>
+
+        <div class="order-meta-grid">
+          <div class="order-meta-item">
+            <div class="order-meta-label">Nomor Order</div>
+            <div class="order-meta-value">#${escHtml(data.orderNumber)}</div>
+          </div>
+          <div class="order-meta-item">
+            <div class="order-meta-label">Customer</div>
+            <div class="order-meta-value">#${escHtml(data.customerNumber)}</div>
+          </div>
+          <div class="order-meta-item">
+            <div class="order-meta-label">Status</div>
+            <div class="mt-1">
+              <span class="status-pill status-pill-primary">
+                <span class="status-dot status-dot-primary"></span>${escHtml(data.status || "In Process")}
+              </span>
+            </div>
+          </div>
+          <div class="order-meta-item">
+            <div class="order-meta-label">Total Amount</div>
+            <div class="order-meta-value">${formatCurrency(data.totalAmount)}</div>
+          </div>
+        </div>
+
+        <hr class="section-divider mt-1" />
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="small fw-semibold text-secondary text-uppercase" style="letter-spacing:0.03em">Item Pesanan &amp; Sisa Stok</span>
+          <span class="small text-secondary">${items.length} item</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-clean">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Produk</th>
+                <th class="text-end">Qty</th>
+                <th class="text-end">Harga Satuan</th>
+                <th class="text-end">Subtotal</th>
+                <th class="text-end">Sisa Stok</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
     async function doCheckout(e) {
       e.preventDefault();
       const box = document.getElementById("checkoutResult");
+      const subtitle = document.getElementById("checkoutSubtitle");
+      const techWrap = document.getElementById("checkoutTechPopover");
+      const rawJsonPre = document.getElementById("checkoutRawJson");
+      const submitBtn = document.getElementById("btnCheckoutSubmit");
+
+      const reqPayload = {
+        customerNumber: Number(document.getElementById("coCustNo").value),
+        productCode: document.getElementById("coProdCode").value.trim(),
+        quantityOrdered: Number(document.getElementById("coQty").value),
+        comments: document.getElementById("coComments").value.trim() || null,
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Memproses Transaksi...";
+      closeTechPopover(techWrap);
+
       try {
         const data = await apiFetch("/api/orders/checkout", {
           method: "POST",
-          body: JSON.stringify({
-            customerNumber: Number(document.getElementById("coCustNo").value),
-            productCode: document.getElementById("coProdCode").value.trim(),
-            quantityOrdered: Number(document.getElementById("coQty").value),
-            comments: document.getElementById("coComments").value.trim() || null,
-          }),
+          body: JSON.stringify(reqPayload),
         });
-        box.textContent = JSON.stringify(data, null, 2);
+
+        subtitle.textContent = `Order #${data.orderNumber} berhasil tercatat melalui transaksi ACID.`;
+        box.innerHTML = renderCheckoutSummary(data);
+        rawJsonPre.textContent = JSON.stringify(data, null, 2);
+        techWrap.classList.remove("d-none");
         showAlert(`Checkout sukses! Order #${data.orderNumber} dibuat.`, "success");
       } catch (err) {
-        box.textContent = `TRANSAKSI DITOLAK / ROLLBACK:\n${err.message}`;
+        subtitle.textContent = "Transaksi ditolak dan seluruh perubahan dibatalkan (rollback).";
+        box.innerHTML = `
+          <div class="inline-banner inline-banner-danger">
+            <div class="fw-semibold mb-1">Transaksi Dibatalkan (Rollback)</div>
+            <div>${escHtml(err.message)}</div>
+          </div>
+        `;
+        rawJsonPre.textContent = JSON.stringify(
+          err.responseBody && Object.keys(err.responseBody).length
+            ? err.responseBody
+            : { status: err.status || 400, detail: err.message },
+          null,
+          2
+        );
+        techWrap.classList.remove("d-none");
         showAlert(`Checkout gagal: ${err.message}`, "danger");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Proses Checkout ACID";
       }
     }
 
@@ -805,13 +1975,15 @@
         const yr = document.getElementById("repYear").value;
         const data = await apiFetch(`/api/reports/monthly-sales?year=${yr}`);
         document.getElementById("repMonthlyMeta").textContent = `Tahun ${data.year} | Waktu query: ${data.query_time_ms} ms`;
-        document.getElementById("repMonthlyBody").innerHTML = data.months.map(m => `
-          <tr>
-            <td>Bulan ${escHtml(m.month)}</td>
-            <td class="text-end">${Number(m.total_orders).toLocaleString()}</td>
-            <td class="text-end">${Number(m.total_quantity).toLocaleString()}</td>
-            <td class="text-end">${Number(m.total_revenue).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-          </tr>`).join("");
+        document.getElementById("repMonthlyBody").innerHTML = data.months.length
+          ? data.months.map(m => `
+              <tr>
+                <td>Bulan ${escHtml(m.month)}</td>
+                <td class="num-cell">${Number(m.total_orders).toLocaleString()}</td>
+                <td class="num-cell">${Number(m.total_quantity).toLocaleString()}</td>
+                <td class="num-cell">${Number(m.total_revenue).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              </tr>`).join("")
+          : `<tr><td colspan="4" class="text-secondary py-3">Belum ada transaksi pada tahun ${escHtml(yr)}.</td></tr>`;
       } catch (err) {
         showAlert(`Gagal memuat laporan bulanan: ${err.message}`, "warning");
       }
@@ -821,14 +1993,16 @@
       try {
         const data = await apiFetch("/api/reports/top-products?limit=10");
         document.getElementById("repTopMeta").textContent = `Top ${data.limit} produk | Waktu query: ${data.query_time_ms} ms`;
-        document.getElementById("repTopBody").innerHTML = data.items.map((p, idx) => `
-          <tr>
-            <td>${idx + 1}</td>
-            <td><code>${escHtml(p.productCode)}</code></td>
-            <td>${escHtml(p.productName)}</td>
-            <td class="text-end">${Number(p.total_quantity_sold).toLocaleString()}</td>
-            <td class="text-end">${Number(p.total_revenue).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-          </tr>`).join("");
+        document.getElementById("repTopBody").innerHTML = data.items.length
+          ? data.items.map((p, idx) => `
+              <tr>
+                <td class="num-cell text-start text-secondary">${idx + 1}</td>
+                <td><span class="mono-chip">${escHtml(p.productCode)}</span></td>
+                <td>${escHtml(p.productName)}</td>
+                <td class="num-cell">${Number(p.total_quantity_sold).toLocaleString()}</td>
+                <td class="num-cell">${Number(p.total_revenue).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              </tr>`).join("")
+          : `<tr><td colspan="5" class="text-secondary py-3">Belum ada data produk terjual.</td></tr>`;
       } catch (err) {
         showAlert(`Gagal memuat top produk: ${err.message}`, "warning");
       }
@@ -839,56 +2013,214 @@
       loadTopProducts();
     }
 
-    // --- DEMO KEAMANAN ---
+    // --- TAB 7: DEMO KEAMANAN (SQLI VISUAL BERSIH + POPOVER QUERY & JSON) ---
+    const SQLI_PRESETS = {
+      sqli: "' OR '1'='1",
+      normal: "Carpenter Distributors",
+    };
+
+    function setSqliPreset(val) {
+      document.getElementById("sqliInput").value =
+        Object.prototype.hasOwnProperty.call(SQLI_PRESETS, val)
+          ? SQLI_PRESETS[val]
+          : val;
+    }
+
+    function renderCustomerMiniTable(rows) {
+      if (!rows || !rows.length) {
+        return `
+          <div class="empty-state py-3">
+            <div class="empty-state-title">Tidak ada baris pelanggan dikembalikan</div>
+            <p class="empty-state-desc">Query tidak menemukan data pelanggan yang cocok dengan input tersebut.</p>
+          </div>`;
+      }
+      return `
+        <div class="sqli-table-scroll">
+          <table class="table table-clean">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nama Pelanggan</th>
+                <th>Kota</th>
+                <th>Negara</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr>
+                  <td class="num-cell text-start">${escHtml(r.customerNumber)}</td>
+                  <td class="fw-medium">${escHtml(r.customerName)}</td>
+                  <td>${escHtml(r.city)}</td>
+                  <td>${escHtml(r.country)}</td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
     async function runSqliDemo() {
-      const payload = encodeURIComponent(document.getElementById("sqliInput").value);
+      const rawInput = document.getElementById("sqliInput").value;
+      const payload = encodeURIComponent(rawInput);
       const vulnBox = document.getElementById("sqliVulnOut");
       const safeBox = document.getElementById("sqliSafeOut");
+      const vulnTechWrap = document.getElementById("sqliVulnTechPopover");
+      const safeTechWrap = document.getElementById("sqliSafeTechPopover");
+      const btn = document.getElementById("btnRunSqli");
 
+      btn.disabled = true;
+      btn.textContent = "Menguji...";
+      closeTechPopover(vulnTechWrap);
+      closeTechPopover(safeTechWrap);
+
+      // 1. Endpoint Rentan
       try {
         const v = await apiFetch(`/api/security/sqli-vulnerable?customerName=${payload}`);
-        vulnBox.textContent = JSON.stringify({
-          executed_query: v.executed_query,
-          count_leaked: v.count,
-          sample_rows: v.rows.slice(0, 3),
-        }, null, 2);
+        const count = Number(v.count || 0);
+        const rows = Array.isArray(v.rows) ? v.rows : [];
+        const badgeClass = count > 0 ? "status-pill-danger" : "status-pill-warning";
+        const dotClass = count > 0 ? "status-dot-danger" : "status-dot-neutral";
+        const countLabel = count > 0
+          ? `${count.toLocaleString()} data bocor`
+          : "0 data dikembalikan (Query tetap rentan)";
+
+        vulnBox.innerHTML = `
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <span class="status-pill ${badgeClass}">
+              <span class="status-dot ${dotClass}"></span>${escHtml(countLabel)}
+            </span>
+            ${count >= 25 ? `<span class="small text-secondary">Dibatasi tampilan 25 baris pertama</span>` : ""}
+          </div>
+          ${renderCustomerMiniTable(rows)}
+        `;
+
+        document.getElementById("sqliVulnQueryCode").textContent = v.executed_query || "-";
+        document.getElementById("sqliVulnRawJson").textContent = JSON.stringify(v, null, 2);
+        vulnTechWrap.classList.remove("d-none");
       } catch (err) {
-        vulnBox.textContent = `Error: ${err.message}`;
+        vulnBox.innerHTML = `
+          <div class="mb-3">
+            <span class="status-pill status-pill-danger">
+              <span class="status-dot status-dot-danger"></span>Error Sintaks SQL (Rentan Injeksi)
+            </span>
+          </div>
+          <div class="inline-banner inline-banner-danger">
+            Input mentah mematahkan struktur perintah SQL di sisi server. Klik <strong>Lihat Query &amp; JSON</strong> untuk detail error.
+          </div>
+        `;
+        document.getElementById("sqliVulnQueryCode").textContent =
+          "Query gagal dieksekusi karena karakter input mengubah sintaks SQL.";
+        document.getElementById("sqliVulnRawJson").textContent = JSON.stringify(
+          err.responseBody && Object.keys(err.responseBody).length
+            ? err.responseBody
+            : { status: err.status || 400, detail: err.message },
+          null,
+          2
+        );
+        vulnTechWrap.classList.remove("d-none");
       }
 
+      // 2. Endpoint Aman
       try {
         const s = await apiFetch(`/api/security/sqli-safe?customerName=${payload}`);
-        safeBox.textContent = JSON.stringify({
-          parameterized_query: s.parameterized_query,
-          bound_param: s.bound_param,
-          count_returned: s.count,
-          sample_rows: s.rows.slice(0, 3),
-        }, null, 2);
+        const count = Number(s.count || 0);
+        const rows = Array.isArray(s.rows) ? s.rows : [];
+        const bound = s.bound_param ?? rawInput;
+
+        const summaryNote = count === 0
+          ? "Input diperlakukan murni sebagai nilai teks biasa, bukan bagian dari perintah SQL, sehingga tidak ada data pelanggan yang bocor."
+          : `Input sah cocok persis dengan ${count.toLocaleString()} pelanggan tanpa membuka akses ke baris lainnya.`;
+
+        safeBox.innerHTML = `
+          <div class="mb-3">
+            <span class="status-pill status-pill-success">
+              <span class="status-dot status-dot-success"></span>0 data bocor (Dilindungi Prepared Statement)
+            </span>
+          </div>
+
+          <div class="inline-banner inline-banner-success mb-2">
+            ${escHtml(summaryNote)}
+          </div>
+
+          <div class="status-kv-list">
+            <div class="status-kv-row">
+              <span class="status-kv-label">Mekanisme Proteksi</span>
+              <span class="status-kv-value">Prepared Statement (Parameter Terikat)</span>
+            </div>
+            <div class="status-kv-row">
+              <span class="status-kv-label">Nilai Parameter</span>
+              <span class="status-kv-value"><span class="mono-chip">${escHtml(bound)}</span></span>
+            </div>
+            <div class="status-kv-row">
+              <span class="status-kv-label">Baris Dikembalikan</span>
+              <span class="status-kv-value">${count.toLocaleString()} baris${count === 0 ? " (aman dari kebocoran)" : " (cocok secara sah)"}</span>
+            </div>
+          </div>
+
+          ${count > 0 ? `<div class="mt-3">${renderCustomerMiniTable(rows)}</div>` : ""}
+        `;
+
+        document.getElementById("sqliSafeQueryCode").textContent =
+          `${s.parameterized_query || "-"}\n-- Bound param: ${JSON.stringify(bound)}`;
+        document.getElementById("sqliSafeRawJson").textContent = JSON.stringify(s, null, 2);
+        safeTechWrap.classList.remove("d-none");
       } catch (err) {
-        safeBox.textContent = `Error: ${err.message}`;
+        safeBox.innerHTML = `
+          <div class="mb-3">
+            <span class="status-pill status-pill-warning">
+              <span class="status-dot status-dot-neutral"></span>Permintaan Ditolak Validasi
+            </span>
+          </div>
+          <div class="inline-banner inline-banner-neutral">
+            ${escHtml(err.message)}
+          </div>
+        `;
+        document.getElementById("sqliSafeQueryCode").textContent = "Query tidak dijalankan (validasi input gagal).";
+        document.getElementById("sqliSafeRawJson").textContent = JSON.stringify(
+          err.responseBody && Object.keys(err.responseBody).length
+            ? err.responseBody
+            : { status: err.status || 400, detail: err.message },
+          null,
+          2
+        );
+        safeTechWrap.classList.remove("d-none");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Uji Kedua Endpoint";
       }
+    }
+
+    function actionPillClass(actionType) {
+      const a = String(actionType || "").toUpperCase();
+      if (a.includes("DELETE")) return "status-pill-danger";
+      if (a.includes("INSERT") || a.includes("CREATE")) return "status-pill-success";
+      if (a.includes("UPDATE")) return "status-pill-warning";
+      return "status-pill-neutral";
     }
 
     async function loadAuditLogs() {
       try {
         const data = await apiFetch("/api/security/audit-logs");
-        document.getElementById("auditTableBody").innerHTML = data.items.map(a => `
-          <tr>
-            <td>${escHtml(a.log_id)}</td>
-            <td><code>${escHtml(a.table_name)}</code></td>
-            <td><span class="badge text-bg-secondary">${escHtml(a.action_type)}</span></td>
-            <td><code>${escHtml(a.record_id)}</code></td>
-            <td>${escHtml(a.changed_by)}</td>
-            <td class="small text-nowrap">${escHtml(a.changed_at)}</td>
-            <td class="small">${escHtml(a.details)}</td>
-          </tr>`).join("");
+        document.getElementById("auditTableBody").innerHTML = data.items.length
+          ? data.items.map(a => `
+              <tr>
+                <td class="num-cell text-start">${escHtml(a.log_id)}</td>
+                <td><span class="mono-chip">${escHtml(a.table_name)}</span></td>
+                <td><span class="status-pill ${actionPillClass(a.action_type)}">${escHtml(a.action_type)}</span></td>
+                <td><span class="mono-chip">${escHtml(a.record_id)}</span></td>
+                <td>${escHtml(a.changed_by)}</td>
+                <td class="small text-secondary text-nowrap">${escHtml(a.changed_at)}</td>
+                <td class="small text-secondary">${escHtml(a.details)}</td>
+              </tr>`).join("")
+          : `<tr><td colspan="7" class="text-secondary py-3">Belum ada catatan audit.</td></tr>`;
       } catch (err) {
         document.getElementById("auditTableBody").innerHTML =
-          `<tr><td colspan="7" class="text-danger">${escHtml(err.message)}</td></tr>`;
+          `<tr><td colspan="7" class="text-danger py-3">${escHtml(err.message)}</td></tr>`;
       }
     }
 
+    initTechPopovers();
     checkSessionAndHealth();
   </script>
 </body>
+
 </html>
