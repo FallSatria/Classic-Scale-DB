@@ -62,7 +62,7 @@ Sumber: perintah GRANT di `database/security.sql`. Role dipasangkan ke user: rol
 | 22 | role_manager | SELECT | orderdetails |
 | 23 | role_manager | SELECT | payments |
 | 24 | role_manager | SELECT | audit_logs |
-| 25 | app_backend@localhost | 'role_admin' TO 'user_admin'@'localhost'; GRANT 'role_operator' TO 'user_operator'@'localhost'; GRANT 'role_manager' TO 'user_manager'@'localhost'; SET DEFAULT ROLE ALL TO 'user_admin'@'localhost', 'user_operator'@'localhost', 'user_manager'@'localhost'; -- ----------------------------------------------------------------------------- -- 4. Prinsip Least Privilege: Akun Khusus Aplikasi Backend (bukan root) -- Hanya hak DML operasional yang dibutuhkan aplikasi; tanpa DROP, ALTER, -- GRANT OPTION, DELETE pada audit_logs, atau akses ke database lain. -- ----------------------------------------------------------------------------- CREATE USER IF NOT EXISTS 'app_backend'@'localhost' IDENTIFIED BY 'AppBackend_SBD_2026!'; GRANT SELECT, INSERT, UPDATE | offices |
+| 25 | app_backend@localhost | SELECT, INSERT, UPDATE | offices |
 | 26 | app_backend@localhost | SELECT, INSERT, UPDATE | employees |
 | 27 | app_backend@localhost | SELECT, INSERT, UPDATE | productlines |
 | 28 | app_backend@localhost | SELECT, INSERT, UPDATE, DELETE | products |
