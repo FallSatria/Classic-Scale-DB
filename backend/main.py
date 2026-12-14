@@ -1343,3 +1343,106 @@ def get_audit_logs(
         cursor.close()
 
     return {"count": len(rows), "items": rows}
+
+
+# =============================================================================
+# 8. RIWAYAT PEMBELIAN CUSTOMER (READ-ONLY UNTUK PORTAL PEMBELIAN CUSTOMER)
+# =============================================================================
+@app.get("/api/customers/{customer_number}/orders")
+def get_customer_orders(
+    customer_number: int,
+    limit: int = Query(50, ge=1, le=50),
+    current_user: dict = Depends(get_current_user),
+):
+    """Ambil daftar riwayat pesanan terbaru milik customer tertentu (orders JOIN orderdetails & products)."""
+    with get_db_connection() as conn:
+        cursor = conn.cursor(dictionary=True)
+        try:
+            cursor.execute(
+                """
+                SELECT orderNumber, orderDate, requiredDate, shippedDate, status, comments, customerNumber
+                FROM orders
+                WHERE customerNumber = %s
+                ORDER BY orderNumber DESC
+                LIMIT %s
+                """,
+                (customer_number, limit),
+            )
+            orders = [serialize_row(r) for r in cursor.fetchall()]
+
+            if not orders:
+                return {"customerNumber": customer_number, "count": 0, "items": []}
+
+            order_numbers = [int(o["orderNumber"]) for o in orders]
+            placeholders = ", ".join(["%s"] * len(order_numbers))
+            cursor.execute(
+                f"""
+                SELECT
+                    od.orderNumber,
+                    od.orderLineNumber,
+                    od.productCode,
+                    p.productName,
+                    od.quantityOrdered,
+                    od.priceEach,
+                    ROUND(od.quantityOrdered * od.priceEach, 2) AS subtotal,
+                    p.quantityInStock AS remainingStock
+                FROM orderdetails od
+                JOIN products p ON od.productCode = p.productCode
+                WHERE od.orderNumber IN ({placeholders})
+                ORDER BY od.orderNumber DESC, od.orderLineNumber ASC
+                """,
+                tuple(order_numbers),
+            )
+            details = [serialize_row(r) for r in cursor.fetchall()]
+        finally:
+            cursor.close()
+
+    items_by_order: dict[int, list[dict]] = {}
+    for d in details:
+        ord_no = int(d["orderNumber"])
+        items_by_order.setdefault(ord_no, []).append({
+            "orderLineNumber": int(d["orderLineNumber"]),
+            "productCode": d["productCode"],
+            "productName": d["productName"],
+            "quantityOrdered": int(d["quantityOrdered"]),
+            "priceEach": float(d["priceEach"]),
+            "subtotal": float(d["subtotal"]),
+            "remainingStock": int(d["remainingStock"]),
+        })
+
+    result_orders = []
+    for o in orders:
+        ord_no = int(o["orderNumber"])
+        line_items = items_by_order.get(ord_no, [])
+        total_qty = sum(int(i["quantityOrdered"]) for i in line_items)
+        total_amount = round(sum(float(i["subtotal"]) for i in line_items), 2)
+        if line_items:
+            first_name = line_items[0]["productName"]
+            product_summary = (
+                first_name if len(line_items) == 1 else f"{first_name} (+{len(line_items) - 1} lainnya)"
+            )
+            primary_code = line_items[0]["productCode"]
+        else:
+            product_summary = "-"
+            primary_code = "-"
+
+        result_orders.append({
+            "orderNumber": ord_no,
+            "customerNumber": int(o["customerNumber"]),
+            "orderDate": o["orderDate"],
+            "requiredDate": o["requiredDate"],
+            "shippedDate": o["shippedDate"],
+            "status": o["status"],
+            "comments": o["comments"],
+            "primaryProductCode": primary_code,
+            "productSummary": product_summary,
+            "totalQuantity": total_qty,
+            "totalAmount": total_amount,
+            "items": line_items,
+        })
+
+    return {
+        "customerNumber": customer_number,
+        "count": len(result_orders),
+        "items": result_orders,
+    }
