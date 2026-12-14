@@ -13,9 +13,9 @@ ENV_PATH = PROJECT_ROOT / ".env"
 
 # Daftar 3 akun awal multi-role (password akan di-hash dengan bcrypt, bukan plaintext)
 SEED_ACCOUNTS = [
-    ("admin1", "Admin123!", "admin", 1001),
-    ("operator1", "Operator123!", "operator", 1014),
-    ("manager1", "Manager123!", "manager", 1004),
+    ("admin1", "Admin123!", "admin", 1002),
+    ("operator1", "Operator123!", "operator", 1056),
+    ("manager1", "Manager123!", "manager", 1076),
 ]
 
 
