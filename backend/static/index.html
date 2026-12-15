@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Classic-Scale-DB | Automotive Order &amp; Purchase System</title>
+  <title>ATELIER DIECAST | Koleksi &amp; Manajemen Order</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet"
@@ -605,67 +605,18 @@
       gap: 12px;
     }
 
-    .gate-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 42px;
-      align-items: start;
-      padding-top: 12px;
-    }
-
-    .gate-intro {
-      padding-top: 8px;
-    }
-
-    .gate-mode-specs {
-      margin-top: 30px;
-      border-top: 1px solid var(--hairline-mid);
-    }
-
-    .gate-spec-row {
-      display: grid;
-      grid-template-columns: 150px minmax(0, 1fr);
-      gap: 16px;
-      padding: 16px 0;
-      border-bottom: 1px solid var(--hairline-mid);
-      align-items: baseline;
-    }
-
-    .gate-spec-key {
-      font-size: 0.75rem;
-      font-weight: var(--fw-medium);
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .gate-spec-val {
-      font-size: 0.875rem;
-      color: var(--text-soft);
-    }
-
-    .health-strip {
-      margin-top: 24px;
-      padding: 14px 18px;
-      background-color: var(--surface-1);
-      border: 1px solid var(--hairline);
-      border-radius: var(--radius-card);
-      box-shadow: var(--shadow-card);
+    .gate-wrap {
+      min-height: calc(100dvh - 180px);
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       align-items: center;
-      gap: 18px;
-      font-size: 0.8125rem;
-      color: var(--muted);
-    }
-
-    .health-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      justify-content: center;
+      padding: 16px 0 24px;
     }
 
     .gate-card {
+      width: 100%;
+      max-width: 440px;
       background-color: var(--surface-1);
       border: 1px solid var(--hairline);
       border-radius: var(--radius-card);
@@ -673,62 +624,56 @@
       overflow: hidden;
     }
 
-    .gate-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 8px;
-      background-color: var(--surface-2);
-      border-bottom: 1px solid var(--hairline);
+    .gate-card-head {
+      padding: 30px 28px 0;
+      text-align: center;
     }
 
-    .gate-tab {
-      min-height: 40px;
-      border: 1px solid transparent;
-      border-radius: var(--radius-pill);
-      background-color: var(--bar);
-      color: var(--text-soft);
-      font-family: var(--font);
-      font-size: 0.78rem;
-      font-weight: var(--fw-medium);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      padding: 8px 16px;
-      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .gate-tab:hover:not(.is-active) {
-      background-color: var(--hairline-mid);
+    .gate-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.375rem;
+      font-weight: var(--fw-semibold);
+      letter-spacing: -0.02em;
+      line-height: 1.25;
       color: var(--text);
     }
 
-    .gate-tab.is-active {
-      background-color: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-on);
+    .gate-sub {
+      margin: 6px 0 0;
+      font-size: 0.875rem;
+      color: var(--muted);
     }
 
     .gate-panel {
-      padding: 28px;
+      padding: 24px 28px 28px;
     }
 
-    .demo-accounts {
-      margin-top: 20px;
-      padding-top: 18px;
+    .gate-footer {
+      padding: 11px 20px;
+      background-color: var(--surface-2);
       border-top: 1px solid var(--hairline);
-    }
-
-    .demo-btn-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 14px;
+      font-size: 0.72rem;
+      color: var(--muted);
     }
 
-    .gate-alt-action {
-      margin-top: 20px;
-      padding-top: 18px;
-      border-top: 1px solid var(--hairline);
+    .health-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .gate-footer .mono-code {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font-size: inherit;
+      color: var(--text-soft);
     }
 
     .internal-strip {
@@ -1753,7 +1698,6 @@
         padding: 20px 24px 48px;
       }
 
-      .gate-grid,
       .customer-split,
       .workspace-split,
       .checkout-split,
@@ -1798,7 +1742,15 @@
       .surface-dark,
       .light-surface,
       .gate-panel {
-        padding: 16px;
+        padding: 20px 18px;
+      }
+
+      .gate-card-head {
+        padding: 24px 18px 0;
+      }
+
+      .gate-wrap {
+        min-height: calc(100dvh - 140px);
       }
 
       .catalog-grid,
@@ -1824,11 +1776,6 @@
 
       .od-filter-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-
-      .gate-spec-row {
-        grid-template-columns: 1fr;
-        gap: 4px;
       }
 
       .vanta-tabbar {
@@ -1875,15 +1822,12 @@
   <header class="app-header">
     <div class="app-header-inner">
       <div class="brand-block">
-        <span class="brand-mark">CLASSIC-SCALE</span>
+        <span class="brand-mark">ATELIER DIECAST</span>
         <span class="brand-sep" aria-hidden="true"></span>
         <span id="headerModeLabel" class="brand-mode">Akses Sistem</span>
       </div>
 
       <div class="header-actions">
-        <button id="btnModeSwitch" type="button" class="btn btn-sm btn-accent-outline hidden" onclick="toggleUiMode()">
-          Beralih ke Mode Customer
-        </button>
         <div id="navUserBadge" class="session-chip" aria-live="polite">
           <span class="status-dot dot-offline" aria-hidden="true"></span>
           <span>Belum Login</span>
@@ -1902,109 +1846,31 @@
     </div>
 
     <section id="viewLoginGate" aria-labelledby="gateHeading">
-      <div class="gate-grid">
-        <div class="gate-intro">
-          <h1 id="gateHeading" class="page-title">Classic-Scale-DB</h1>
-          <p class="page-lead">
-            Sistem manajemen order dan katalog die-cast skala besar berbasis transaksi ACID, kontrol akses multi-peran
-            (RBAC), dan enkripsi kolom sensitif.
-          </p>
-
-          <div class="gate-mode-specs">
-            <div class="gate-spec-row">
-              <span class="gate-spec-key">Mode Customer</span>
-              <span class="gate-spec-val">Katalog produk siap beli dengan filter lini produk serta checkout pesanan
-                instan yang bersih.</span>
-            </div>
-            <div class="gate-spec-row">
-              <span class="gate-spec-key">Mode Internal</span>
-              <span class="gate-spec-val">6 modul operasional lengkap: Products CRUD, Customers AES/View, OrderDetails 1
-                Juta Baris, Checkout ACID, Laporan Agregasi, dan Demo Keamanan.</span>
-            </div>
-            <div class="gate-spec-row">
-              <span class="gate-spec-key">Autentikasi</span>
-              <span class="gate-spec-val">Bcrypt password verification dengan sesi JWT tersimpan pada cookie
-                HttpOnly.</span>
-            </div>
-          </div>
-
-          <div id="gateHealthStrip" class="health-strip" aria-live="polite">
-            <span class="health-item">Memeriksa koneksi database...</span>
-          </div>
-        </div>
-
+      <div class="gate-wrap">
         <div class="gate-card">
-          <div class="gate-tabs" role="tablist" aria-label="Pilih Mode Akses">
-            <button id="gateTabInternal" type="button" class="gate-tab is-active" role="tab" aria-selected="true"
-              aria-controls="gatePanelInternal" onclick="switchGateTab('internal')">
-              Internal (Staff)
-            </button>
-            <button id="gateTabCustomer" type="button" class="gate-tab" role="tab" aria-selected="false"
-              aria-controls="gatePanelCustomer" onclick="switchGateTab('customer')">
-              Customer (Pembelian)
-            </button>
+          <div class="gate-card-head">
+            <h1 id="gateHeading" class="gate-title">Masuk ke Atelier Diecast</h1>
+            <p class="gate-sub">Masukkan username dan password akun Anda.</p>
           </div>
 
-          <div id="gatePanelInternal" class="gate-panel" role="tabpanel" aria-labelledby="gateTabInternal">
-            <h2 class="panel-title">Login Multi-Role Internal</h2>
-            <p class="panel-sub">Masuk sebagai admin, operator, atau manager untuk membuka panel operasional.</p>
-
-            <form id="loginForm" onsubmit="doLogin(event)" style="margin-top:20px;">
+          <div class="gate-panel">
+            <form id="loginForm" onsubmit="doLogin(event)">
               <div class="field">
                 <label class="field-label" for="loginUsername">Username</label>
                 <input type="text" id="loginUsername" class="field-input" required autocomplete="username"
-                  placeholder="Masukkan username (mis. admin1)" />
+                  placeholder="Username" />
               </div>
               <div class="field">
                 <label class="field-label" for="loginPassword">Password</label>
                 <input type="password" id="loginPassword" class="field-input" required autocomplete="current-password"
-                  placeholder="Masukkan password" />
+                  placeholder="Password" />
               </div>
-              <button id="btnLoginSubmit" type="submit" class="btn btn-primary btn-block">Masuk ke Dashboard
-                Internal</button>
+              <button id="btnLoginSubmit" type="submit" class="btn btn-primary btn-block">Masuk</button>
             </form>
-
-            <div class="demo-accounts">
-              <span class="spec-label">Isi Cepat Akun Demo</span>
-              <div class="demo-btn-row">
-                <button type="button" class="btn btn-sm" onclick="fillLogin('admin1', 'Admin123!')">admin1
-                  (admin)</button>
-                <button type="button" class="btn btn-sm" onclick="fillLogin('operator1', 'Operator123!')">operator1
-                  (operator)</button>
-                <button type="button" class="btn btn-sm" onclick="fillLogin('manager1', 'Manager123!')">manager1
-                  (manager)</button>
-              </div>
-            </div>
-
-            <div class="gate-alt-action">
-              <button id="btnQuickCustomerAlt" type="button" class="btn btn-accent-outline btn-block"
-                onclick="enterCustomerModeFromGate()">
-                Masuk sebagai Customer (Dashboard Pembelian)
-              </button>
-            </div>
           </div>
 
-          <div id="gatePanelCustomer" class="gate-panel hidden" role="tabpanel" aria-labelledby="gateTabCustomer">
-            <h2 class="panel-title">Dashboard Pembelian Customer</h2>
-            <p class="panel-sub">Telusuri katalog produk dan lakukan pembelian langsung dengan sesi aplikasi yang valid.
-            </p>
-
-            <form id="customerGateForm" onsubmit="enterCustomerModeFromGate(event)" style="margin-top:20px;">
-              <div class="field">
-                <label class="field-label" for="gateCustomerNumber">Nomor Pelanggan</label>
-                <input type="number" id="gateCustomerNumber" class="field-input" min="1" value="10001" required />
-              </div>
-              <button id="btnCustomerGateSubmit" type="submit" class="btn btn-primary btn-block">
-                Masuk sebagai Customer (Dashboard Pembelian)
-              </button>
-            </form>
-
-            <div class="gate-alt-action">
-              <p class="panel-sub" style="margin-top:0;">
-                Mode ini hanya menampilkan Katalog Produk dan Ringkasan Checkout tanpa menu administrasi atau detail
-                teknis internal.
-              </p>
-            </div>
+          <div id="gateHealthStrip" class="gate-footer" aria-live="polite">
+            <span class="health-item">Memeriksa koneksi database...</span>
           </div>
         </div>
       </div>
@@ -3020,26 +2886,16 @@
       }
     }
 
-    function switchGateTab(tab) {
-      const isInternal = tab === "internal";
-      const tInt = document.getElementById("gateTabInternal");
-      const tCust = document.getElementById("gateTabCustomer");
-      const pInt = document.getElementById("gatePanelInternal");
-      const pCust = document.getElementById("gatePanelCustomer");
-
-      tInt.classList.toggle("is-active", isInternal);
-      tInt.setAttribute("aria-selected", String(isInternal));
-      pInt.classList.toggle("hidden", !isInternal);
-
-      tCust.classList.toggle("is-active", !isInternal);
-      tCust.setAttribute("aria-selected", String(!isInternal));
-      pCust.classList.toggle("hidden", isInternal);
-    }
-
-    function fillLogin(u, p) {
-      document.getElementById("loginUsername").value = u;
-      document.getElementById("loginPassword").value = p;
-      document.getElementById("loginUsername").focus();
+    function resolveCustomerLogin(username) {
+      const trimmed = String(username || "").trim();
+      if (trimmed.toLowerCase() === "customer1") {
+        return 10001;
+      }
+      if (/^\d+$/.test(trimmed)) {
+        const num = Number(trimmed);
+        if (num >= 10001 && num <= 20000) return num;
+      }
+      return null;
     }
 
     function renderHealthDisplays() {
@@ -3075,7 +2931,6 @@
       const viewCust = document.getElementById("viewCustomer");
       const viewInt = document.getElementById("viewInternal");
       const modeLbl = document.getElementById("headerModeLabel");
-      const switchBtn = document.getElementById("btnModeSwitch");
       const userBadge = document.getElementById("navUserBadge");
       const logoutBtn = document.getElementById("btnNavLogout");
 
@@ -3085,22 +2940,17 @@
 
       if (!currentUser || uiMode === "gate") {
         modeLbl.textContent = "Akses Sistem";
-        switchBtn.classList.add("hidden");
         logoutBtn.classList.add("hidden");
         userBadge.innerHTML = `<span class="status-dot dot-offline" aria-hidden="true"></span><span>Belum Login</span>`;
         return;
       }
 
       logoutBtn.classList.remove("hidden");
-      switchBtn.classList.remove("hidden");
+      modeLbl.textContent = "Koleksi & Manajemen Order";
 
       if (uiMode === "customer") {
-        modeLbl.textContent = "Portal Pembelian Customer";
-        switchBtn.textContent = "Beralih ke Mode Internal";
         userBadge.innerHTML = `<span class="status-dot dot-online" aria-hidden="true"></span><span>Customer #${escHtml(activeCustomerNumber)}</span>`;
       } else {
-        modeLbl.textContent = "Operasional Internal";
-        switchBtn.textContent = "Beralih ke Mode Customer";
         userBadge.innerHTML = `<span class="status-dot dot-online" aria-hidden="true"></span><span>${escHtml(currentUser.username)} (${escHtml(currentUser.role)})</span>`;
       }
     }
@@ -3108,91 +2958,48 @@
     async function doLogin(e) {
       e.preventDefault();
       const btn = document.getElementById("btnLoginSubmit");
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const customerNo = resolveCustomerLogin(username);
+
       btn.disabled = true;
       btn.textContent = "Memverifikasi...";
       try {
-        const data = await apiFetch("/api/auth/login", {
-          method: "POST",
-          body: JSON.stringify({
-            username: document.getElementById("loginUsername").value,
-            password: document.getElementById("loginPassword").value,
-          }),
-        });
-        currentUser = data.user;
-        uiMode = "internal";
-        sessionStorage.setItem(MODE_STORAGE_KEY, "internal");
-        renderAppShell();
-        openInternalTab(activeInternalTab);
-        showAlert(`Login berhasil sebagai ${currentUser.username} (${currentUser.role}).`, "success");
+        if (customerNo !== null) {
+          if (password !== "Customer123!") {
+            throw new Error("Username atau password salah.");
+          }
+          // Login dengan akun operator1 agar sesi mode Customer memiliki izin checkout.
+          const data = await apiFetch("/api/auth/login", {
+            method: "POST",
+            body: JSON.stringify({ username: "operator1", password: "Operator123!" }),
+          });
+          currentUser = data.user;
+          setActiveCustomerNumber(customerNo);
+          sessionStorage.setItem(MODE_STORAGE_KEY, "customer");
+          uiMode = "customer";
+          renderAppShell();
+          await ensureProductLinesLoaded();
+          openCustomerTab("catalog");
+          showAlert(`Masuk ke Portal Pembelian Customer (#${activeCustomerNumber}).`, "success");
+        } else {
+          const data = await apiFetch("/api/auth/login", {
+            method: "POST",
+            body: JSON.stringify({ username, password }),
+          });
+          currentUser = data.user;
+          sessionStorage.setItem(MODE_STORAGE_KEY, "internal");
+          uiMode = "internal";
+          renderAppShell();
+          openInternalTab(activeInternalTab);
+          showAlert(`Login berhasil sebagai ${currentUser.username} (${currentUser.role}).`, "success");
+        }
+        document.getElementById("loginPassword").value = "";
       } catch (err) {
         showAlert(`Login gagal: ${err.message}`, "danger");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Masuk ke Dashboard Internal";
-      }
-    }
-
-    async function enterCustomerModeFromGate(e) {
-      if (e) e.preventDefault();
-      const btn1 = document.getElementById("btnCustomerGateSubmit");
-      const btn2 = document.getElementById("btnQuickCustomerAlt");
-      const custNo = Number(document.getElementById("gateCustomerNumber").value || 10001);
-
-      if (btn1) { btn1.disabled = true; btn1.textContent = "Membuka Katalog..."; }
-      if (btn2) { btn2.disabled = true; btn2.textContent = "Membuka Dashboard Customer..."; }
-
-      try {
-        // Login dengan akun operator1 agar sesi mode Customer memiliki izin checkout.
-        const data = await apiFetch("/api/auth/login", {
-          method: "POST",
-          body: JSON.stringify({ username: "operator1", password: "Operator123!" }),
-        });
-        currentUser = data.user;
-        setActiveCustomerNumber(custNo);
-        sessionStorage.setItem(MODE_STORAGE_KEY, "customer");
-        uiMode = "customer";
-        renderAppShell();
-        await ensureProductLinesLoaded();
-        openCustomerTab("catalog");
-        showAlert(`Masuk ke Portal Pembelian Customer (#${activeCustomerNumber}).`, "success");
-      } catch (err) {
-        showAlert(`Gagal masuk ke mode Customer: ${err.message}`, "danger");
-      } finally {
-        if (btn1) { btn1.disabled = false; btn1.textContent = "Masuk sebagai Customer (Dashboard Pembelian)"; }
-        if (btn2) { btn2.disabled = false; btn2.textContent = "Masuk sebagai Customer (Dashboard Pembelian)"; }
-      }
-    }
-
-    async function toggleUiMode() {
-      if (!currentUser) return;
-      if (uiMode === "internal") {
-        // Pastikan sesi aktif punya izin checkout sebelum masuk mode Customer.
-        if (currentUser.role === "manager") {
-          try {
-            const data = await apiFetch("/api/auth/login", {
-              method: "POST",
-              body: JSON.stringify({ username: "operator1", password: "Operator123!" }),
-            });
-            currentUser = data.user;
-          } catch (err) {
-            showAlert(`Gagal menyiapkan sesi pembelian: ${err.message}`, "danger");
-            return;
-          }
-        }
-        uiMode = "customer";
-        sessionStorage.setItem(MODE_STORAGE_KEY, "customer");
-        setActiveCustomerNumber(activeCustomerNumber);
-        renderAppShell();
-        await ensureProductLinesLoaded();
-        openCustomerTab(activeCustomerTab);
-        showAlert("Beralih ke Portal Pembelian Customer.", "info");
-      } else {
-        closeCustomerModal();
-        uiMode = "internal";
-        sessionStorage.setItem(MODE_STORAGE_KEY, "internal");
-        renderAppShell();
-        openInternalTab(activeInternalTab);
-        showAlert(`Beralih ke Tampilan Internal (${currentUser.username} - ${currentUser.role}).`, "info");
+        btn.textContent = "Masuk";
       }
     }
 
@@ -3470,12 +3277,10 @@
       activeCustomerNumber = !Number.isNaN(parsed) && parsed >= 1 ? parsed : 10001;
       sessionStorage.setItem(CUSTOMER_NO_KEY, String(activeCustomerNumber));
 
-      const gateInput = document.getElementById("gateCustomerNumber");
       const modalInput = document.getElementById("custCoCustNo");
       const histInput = document.getElementById("custHistCustNo");
       const indicator = document.getElementById("custActiveIndicator");
 
-      if (gateInput) gateInput.value = String(activeCustomerNumber);
       if (modalInput) modalInput.value = String(activeCustomerNumber);
       if (histInput) histInput.value = String(activeCustomerNumber);
       if (indicator) indicator.textContent = `Pelanggan Aktif: #${activeCustomerNumber}`;
