@@ -4,7 +4,7 @@ CREATE DATABASE IF NOT EXISTS classicmodels_sbd
 
 USE classicmodels_sbd;
 
--- 1. Tabel Master: Offices
+-- Tabel master (kantor, karyawan, lini produk, produk, pelanggan).
 CREATE TABLE offices (
   officeCode VARCHAR(10) NOT NULL,
   city VARCHAR(50) NOT NULL,
@@ -18,7 +18,6 @@ CREATE TABLE offices (
   PRIMARY KEY (officeCode)
 ) ENGINE=InnoDB;
 
--- 2. Tabel Master: Employees
 CREATE TABLE employees (
   employeeNumber INT NOT NULL,
   lastName VARCHAR(50) NOT NULL,
@@ -36,7 +35,6 @@ CREATE TABLE employees (
   CONSTRAINT fk_employees_officeCode FOREIGN KEY (officeCode) REFERENCES offices (officeCode)
 ) ENGINE=InnoDB;
 
--- 3. Tabel Master: Product Lines
 CREATE TABLE productlines (
   productLine VARCHAR(50) NOT NULL,
   textDescription VARCHAR(4000) DEFAULT NULL,
@@ -45,7 +43,6 @@ CREATE TABLE productlines (
   PRIMARY KEY (productLine)
 ) ENGINE=InnoDB;
 
--- 4. Tabel Master: Products (>= 3.000 baris)
 CREATE TABLE products (
   productCode VARCHAR(15) NOT NULL,
   productName VARCHAR(70) NOT NULL,
@@ -64,7 +61,6 @@ CREATE TABLE products (
   CONSTRAINT fk_products_productLine FOREIGN KEY (productLine) REFERENCES productlines (productLine)
 ) ENGINE=InnoDB;
 
--- 5. Tabel Master: Customers (>= 3.000 baris)
 CREATE TABLE customers (
   customerNumber INT NOT NULL,
   customerName VARCHAR(50) NOT NULL,
@@ -87,7 +83,7 @@ CREATE TABLE customers (
   CONSTRAINT fk_customers_salesRep FOREIGN KEY (salesRepEmployeeNumber) REFERENCES employees (employeeNumber)
 ) ENGINE=InnoDB;
 
--- 6. Tabel Transaksi: Orders (>= 5.000 baris)
+-- Tabel transaksi (pesanan, detail item > 1 juta baris, pembayaran).
 CREATE TABLE orders (
   orderNumber INT NOT NULL AUTO_INCREMENT,
   orderDate DATE NOT NULL,
@@ -103,7 +99,6 @@ CREATE TABLE orders (
   CONSTRAINT fk_orders_customer FOREIGN KEY (customerNumber) REFERENCES customers (customerNumber)
 ) ENGINE=InnoDB;
 
--- 7. Tabel Transaksi Besar: Order Details (>= 1.000.000 baris)
 CREATE TABLE orderdetails (
   orderNumber INT NOT NULL,
   productCode VARCHAR(15) NOT NULL,
@@ -118,7 +113,6 @@ CREATE TABLE orderdetails (
   CONSTRAINT fk_orderdetails_product FOREIGN KEY (productCode) REFERENCES products (productCode)
 ) ENGINE=InnoDB;
 
--- 8. Tabel Transaksi: Payments (>= 5.000 baris)
 CREATE TABLE payments (
   customerNumber INT NOT NULL,
   checkNumber VARCHAR(50) NOT NULL,
@@ -130,7 +124,7 @@ CREATE TABLE payments (
   CONSTRAINT fk_payments_customer FOREIGN KEY (customerNumber) REFERENCES customers (customerNumber)
 ) ENGINE=InnoDB;
 
--- 9. Tabel Autentikasi Aplikasi (Tahap 3 & 6)
+-- Tabel autentikasi aplikasi dan log audit.
 CREATE TABLE app_users (
   user_id INT NOT NULL AUTO_INCREMENT,
   username VARCHAR(50) NOT NULL,
@@ -143,7 +137,6 @@ CREATE TABLE app_users (
   CONSTRAINT fk_app_users_employee FOREIGN KEY (employeeNumber) REFERENCES employees (employeeNumber)
 ) ENGINE=InnoDB;
 
--- 10. Tabel Audit Log (Tahap 6)
 CREATE TABLE audit_logs (
   log_id BIGINT NOT NULL AUTO_INCREMENT,
   table_name VARCHAR(50) NOT NULL,
@@ -156,7 +149,7 @@ CREATE TABLE audit_logs (
   KEY idx_audit_table_time (table_name, changed_at)
 ) ENGINE=InnoDB;
 
--- View publik untuk menyembunyikan data sensitif pelanggan (Tahap 6)
+-- View publik pelanggan untuk menyembunyikan kolom sensitif (telepon, alamat, kredit).
 CREATE OR REPLACE VIEW v_customers_public AS
 SELECT
   customerNumber,
