@@ -9,7 +9,6 @@ from dotenv import load_dotenv
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ENV_PATH = PROJECT_ROOT / ".env"
 
-# Muat variabel lingkungan dari .env jika tersedia
 if ENV_PATH.exists():
     load_dotenv(ENV_PATH)
 

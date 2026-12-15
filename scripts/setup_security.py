@@ -1,4 +1,4 @@
-"""Skrip setup keamanan database MySQL (Tahap 6A): RBAC, Trigger Audit, dan Enkripsi AES."""
+"""Setup keamanan database MySQL: RBAC, trigger audit, dan enkripsi AES."""
 
 from pathlib import Path
 import os
@@ -13,7 +13,7 @@ SECURITY_SQL_PATH = PROJECT_ROOT / "database" / "security.sql"
 
 
 def parse_sql_statements(sql_text: str) -> list[str]:
-    """Pecah file SQL yang memakai direktif DELIMITER menjadi daftar statement valid."""
+    # Pecah script SQL yang memakai direktif DELIMITER (mis. trigger) menjadi statement terpisah.
     statements: list[str] = []
     delimiter = ";"
     buffer: list[str] = []
@@ -21,11 +21,9 @@ def parse_sql_statements(sql_text: str) -> list[str]:
     for raw_line in sql_text.splitlines():
         stripped = raw_line.strip()
 
-        # Lewati baris kosong dan komentar satu baris di luar blok statement
         if not stripped or stripped.startswith("--"):
             continue
 
-        # Tangani pergantian delimiter (misal DELIMITER $$ dan DELIMITER ;)
         if stripped.upper().startswith("DELIMITER "):
             delimiter = stripped.split(None, 1)[1].strip()
             continue
@@ -39,7 +37,6 @@ def parse_sql_statements(sql_text: str) -> list[str]:
                 statements.append(stmt)
             buffer = []
 
-    # Tangani sisa statement terakhir jika belum ditutup delimiter
     leftover = "\n".join(buffer).strip()
     if leftover:
         statements.append(leftover)
@@ -48,7 +45,6 @@ def parse_sql_statements(sql_text: str) -> list[str]:
 
 
 def apply_security_sql(conn) -> int:
-    """Jalankan seluruh pernyataan di database/security.sql menggunakan koneksi root."""
     sql_text = SECURITY_SQL_PATH.read_text(encoding="utf-8")
     statements = parse_sql_statements(sql_text)
 
@@ -56,7 +52,7 @@ def apply_security_sql(conn) -> int:
     executed = 0
     for stmt in statements:
         cursor.execute(stmt)
-        # Konsumsi hasil bila ada agar koneksi tetap bersih
+        # Habiskan result set bila ada agar koneksi MySQL tidak memicu unread result.
         if cursor.with_rows:
             cursor.fetchall()
         executed += 1
@@ -67,7 +63,7 @@ def apply_security_sql(conn) -> int:
 
 
 def encrypt_and_verify_customer_phones(conn, aes_key: str) -> None:
-    """Enkripsi kolom customers.phone_encrypted dengan AES_ENCRYPT dan uji dekripsi 3 sampel."""
+    # Enkripsi kolom phone ke phone_encrypted dengan AES lalu verifikasi dekripsi 3 sampel.
     cursor = conn.cursor()
 
     cursor.execute(
@@ -78,7 +74,6 @@ def encrypt_and_verify_customer_phones(conn, aes_key: str) -> None:
     conn.commit()
     print(f"  [OK] Enkripsi AES selesai diterapkan pada {affected:,} baris tabel customers.")
 
-    # Verifikasi dekripsi pada 3 baris sampel
     cursor.execute(
         """
         SELECT
@@ -111,7 +106,6 @@ def encrypt_and_verify_customer_phones(conn, aes_key: str) -> None:
 
 
 def main() -> None:
-    """Jalankan konfigurasi keamanan MySQL dan enkripsi kolom sensitif."""
     if not ENV_PATH.exists():
         raise FileNotFoundError(f"File .env tidak ditemukan di {ENV_PATH}")
 
@@ -145,7 +139,6 @@ def main() -> None:
         stmt_count = apply_security_sql(conn)
         print(f"  [OK] {stmt_count} statement SQL berhasil dijalankan (RBAC, Least Privilege, Trigger Audit).")
 
-        # Tampilkan trigger aktif untuk memastikan semuanya terdaftar
         cur = conn.cursor()
         cur.execute("SHOW TRIGGERS FROM classicmodels_sbd")
         triggers = [row[0] for row in cur.fetchall()]

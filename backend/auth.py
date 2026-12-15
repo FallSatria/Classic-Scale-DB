@@ -1,4 +1,4 @@
-"""Autentikasi bcrypt, penerbitan & verifikasi JWT, serta guard RBAC per endpoint."""
+"""Autentikasi bcrypt, JWT, dan guard RBAC per endpoint."""
 
 from datetime import datetime, timedelta, timezone
 from typing import Callable
@@ -14,7 +14,6 @@ COOKIE_NAME = "access_token"
 
 
 def verify_password(plain_password: str, password_hash: str) -> bool:
-    """Bandingkan password plaintext dengan hash bcrypt tersimpan."""
     try:
         return bcrypt.checkpw(
             plain_password.encode("utf-8"),
@@ -25,7 +24,6 @@ def verify_password(plain_password: str, password_hash: str) -> bool:
 
 
 def create_access_token(user_data: dict) -> str:
-    """Buat JWT token bertanda tangan HS256 untuk sesi user."""
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user_data["user_id"]),
@@ -39,7 +37,7 @@ def create_access_token(user_data: dict) -> str:
 
 
 def extract_token(request: Request) -> str | None:
-    """Ambil JWT dari header Authorization Bearer atau HttpOnly cookie."""
+    # Prioritaskan header Authorization Bearer sebelum fallback ke HttpOnly cookie.
     auth_header = request.headers.get("Authorization", "")
     if auth_header.lower().startswith("bearer "):
         return auth_header[7:].strip()
@@ -47,7 +45,6 @@ def extract_token(request: Request) -> str | None:
 
 
 def get_current_user(request: Request) -> dict:
-    """Validasi JWT dan kembalikan profil user yang sedang login."""
     token = extract_token(request)
     if not token:
         raise HTTPException(
@@ -77,7 +74,6 @@ def get_current_user(request: Request) -> dict:
 
 
 def require_roles(*allowed_roles: str) -> Callable:
-    """Dependency untuk membatasi akses endpoint hanya bagi role tertentu."""
     def _checker(current_user: dict = Depends(get_current_user)) -> dict:
         if current_user["role"] not in allowed_roles:
             raise HTTPException(

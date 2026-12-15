@@ -11,7 +11,6 @@ import mysql.connector
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ENV_PATH = PROJECT_ROOT / ".env"
 
-# Daftar 3 akun awal multi-role (password akan di-hash dengan bcrypt, bukan plaintext)
 SEED_ACCOUNTS = [
     ("admin1", "Admin123!", "admin", 1002),
     ("operator1", "Operator123!", "operator", 1056),
@@ -20,7 +19,6 @@ SEED_ACCOUNTS = [
 
 
 def main() -> None:
-    """Isi atau perbarui akun awal di tabel app_users dengan hash bcrypt."""
     load_dotenv(ENV_PATH)
 
     db_host = os.environ.get("DB_HOST", "localhost")
@@ -57,7 +55,6 @@ def main() -> None:
 
         conn.commit()
 
-        # Verifikasi seluruh akun yang tersimpan beserta validasi kecocokan bcrypt
         cursor.execute(
             "SELECT user_id, username, role, employeeNumber, password_hash FROM app_users ORDER BY user_id"
         )

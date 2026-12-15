@@ -1,9 +1,6 @@
 <#
 .SYNOPSIS
-    Skrip otomasi Full Backup terjadwal MySQL untuk database classicmodels_sbd dengan rotasi 7 hari.
-.DESCRIPTION
-    Menjalankan mysqldump konsisten (InnoDB hot backup) ke folder backups/ dengan nama bertanggal,
-    lalu menghapus file backup lama yang melebihi batas retensi (default 7 hari).
+    Full backup terjadwal MySQL untuk classicmodels_sbd dengan rotasi retensi harian.
 #>
 
 [CmdletBinding()]
@@ -47,13 +44,11 @@ function Import-DotEnvValue {
 }
 
 function Find-MySqlDump {
-    # 1. Cek dari PATH sistem terlebih dahulu
     $cmd = Get-Command "mysqldump.exe" -ErrorAction SilentlyContinue
     if ($cmd) {
         return $cmd.Source
     }
 
-    # 2. Cari di lokasi instalasi Laragon atau MySQL lokal
     $patterns = @(
         "C:\laragon\bin\mysql\*\bin\mysqldump.exe",
         "D:\laragon\bin\mysql\*\bin\mysqldump.exe",
@@ -73,7 +68,6 @@ function Find-MySqlDump {
     throw "mysqldump.exe tidak ditemukan. Tambahkan folder bin MySQL ke PATH atau periksa instalasi Laragon."
 }
 
-# Muat password dari parameter, environment, .env, atau default lokal
 $envFile = Join-Path $ProjectRoot ".env"
 if ([string]::IsNullOrWhiteSpace($DbPass)) {
     if (-not [string]::IsNullOrWhiteSpace($env:DB_ROOT_PASS)) {
@@ -86,7 +80,6 @@ if ([string]::IsNullOrWhiteSpace($DbPass)) {
     }
 }
 
-# Pastikan folder backups/ tersedia
 if (-not (Test-Path -LiteralPath $BackupDir)) {
     New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
 }
@@ -145,7 +138,7 @@ $sizeMB = [Math]::Round($fileInfo.Length / 1MB, 2)
 $elapsedSec = [Math]::Round($stopwatch.Elapsed.TotalSeconds, 2)
 Write-Host "[OK] Full backup selesai dalam $elapsedSec detik ($sizeMB MB)."
 
-# Rotasi otomatis: hapus file backup bertanggal yang lebih lama dari $RetentionDays hari
+# Hapus file backup bertanggal yang melewati batas retensi.
 $cutoffDate = (Get-Date).AddDays(-$RetentionDays)
 $oldBackups = Get-ChildItem -LiteralPath $BackupDir -Filter ("{0}_full_*.sql" -f $DbName) -File |
     Where-Object { $_.LastWriteTime -lt $cutoffDate }

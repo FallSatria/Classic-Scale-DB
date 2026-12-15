@@ -16,7 +16,6 @@
   </noscript>
   <style>
     :root {
-      /* Token Tema Clean Light Mode */
       --stage: #F3F5F8;
       --surface-1: #FFFFFF;
       --surface-2: #F8FAFC;
@@ -30,7 +29,6 @@
       --accent-on: #FFFFFF;
       --accent-dark-text: #111827;
 
-      /* Token Ringkasan Pesanan (Light Scene serasi) */
       --light: #FFFFFF;
       --ltext: #334155;
       --ltext-strong: #0F172A;
@@ -39,7 +37,6 @@
       --lcard: #F8FAFC;
       --lline: #E5E7EB;
 
-      /* Border, Bayangan Ringan & Kontrol */
       --hairline: #E5E7EB;
       --hairline-mid: #E2E8F0;
       --control-border: #CBD5E1;
@@ -48,7 +45,6 @@
       --shadow-hover: 0 6px 16px rgba(15, 23, 42, 0.08);
       --shadow-modal: 0 20px 50px rgba(15, 23, 42, 0.18);
 
-      /* Warna Semantik: Hijau sukses/stok, Merah khusus hapus/error */
       --safe-bg: #ECFDF5;
       --safe-border: #A7F3D0;
       --safe-solid: #059669;
@@ -61,7 +57,6 @@
       --warn-border: #FDE68A;
       --warn-text: #B45309;
 
-      /* Tipografi & Geometri */
       --font-display: 'Space Grotesk', system-ui, sans-serif;
       --font-sans: 'DM Sans', "Segoe UI", system-ui, -apple-system, sans-serif;
       --font-mono: 'JetBrains Mono', "Cascadia Code", Consolas, Monaco, monospace;
@@ -113,7 +108,6 @@
       letter-spacing: -0.02em;
     }
 
-    /* Base interactive affordances (R-39, R-32) */
     button,
     a[href],
     select,
@@ -176,9 +170,6 @@
       top: 12px;
     }
 
-    /* =====================================================================
-       HEADER (Clean Light Navbar)
-       ===================================================================== */
     .app-header {
       position: sticky;
       top: 0;
@@ -277,9 +268,6 @@
       background-color: var(--warn-text);
     }
 
-    /* =====================================================================
-       MAIN CONTAINER & GLOBAL ALERT
-       ===================================================================== */
     .app-main {
       max-width: var(--max-w);
       margin: 0 auto;
@@ -342,9 +330,6 @@
       color: var(--text);
     }
 
-    /* =====================================================================
-       BUTTONS (Modern Pill-Shaped Primary #111827 & Secondary #FFFFFF/#F1F5F9)
-       ===================================================================== */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -457,9 +442,6 @@
       width: 100%;
     }
 
-    /* =====================================================================
-       TYPOGRAPHY & LABELS (3-Role Typography + Tabular Monospace Numbers)
-       ===================================================================== */
     .page-title {
       font-family: var(--font-display);
       font-size: clamp(1.625rem, 2.6vw, 2.25rem);
@@ -527,9 +509,6 @@
       border-color: var(--hairline-mid);
     }
 
-    /* =====================================================================
-       SURFACES & LAYOUT GRIDS (Clean White Cards, 16px Radius, Subtle Shadow)
-       ===================================================================== */
     .surface-dark {
       background-color: var(--surface-1);
       border: 1px solid var(--hairline);
@@ -554,7 +533,6 @@
       margin: 20px 0;
     }
 
-    /* Form Controls (12px radius, #FFFFFF bg, #CBD5E1 border) */
     .field {
       margin-bottom: 16px;
     }
@@ -627,9 +605,6 @@
       gap: 12px;
     }
 
-    /* =====================================================================
-       VIEW 0: LOGIN GATE (GERBANG 2 MODE)
-       ===================================================================== */
     .gate-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
@@ -756,9 +731,6 @@
       border-top: 1px solid var(--hairline);
     }
 
-    /* =====================================================================
-       HORIZONTAL PILL TAB BAR (INTERNAL & CUSTOMER MODES)
-       ===================================================================== */
     .internal-strip {
       display: flex;
       align-items: center;
@@ -832,9 +804,6 @@
       font-weight: var(--fw-medium);
     }
 
-    /* =====================================================================
-       SPLIT WORKSPACES & CATALOG CARDS (CUSTOMER MODE)
-       ===================================================================== */
     .workspace-split {
       display: grid;
       grid-template-columns: minmax(0, 390px) minmax(0, 1fr);
@@ -888,7 +857,6 @@
       max-width: 280px;
     }
 
-    /* Customer Portal 2-Tab Navigation & Full-Width 3-Column Catalog Grid */
     .customer-nav-bar {
       display: flex;
       align-items: center;
@@ -915,7 +883,6 @@
       padding: 0 22px;
     }
 
-    /* Customer Product Catalog Cards (3 kolom desktop, 2 tablet, 1 mobile) */
     .catalog-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1081,9 +1048,6 @@
       color: var(--muted);
     }
 
-    /* =====================================================================
-       CUSTOMER CHECKOUT & ORDER SUMMARY MODAL (16px Clean Light Card)
-       ===================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1232,9 +1196,6 @@
       color: var(--text);
     }
 
-    /* =====================================================================
-       TABLES (Clean Light Operational Tables, Right-Aligned Tabular Numbers)
-       ===================================================================== */
     .table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -1316,9 +1277,6 @@
       color: var(--muted);
     }
 
-    /* =====================================================================
-       RINGKASAN PESANAN / ORDER SUMMARY PANEL
-       ===================================================================== */
     .light-surface {
       background-color: var(--light);
       color: var(--ltext);
@@ -1455,9 +1413,6 @@
       border-color: var(--danger-soft-border);
     }
 
-    /* =====================================================================
-       STATUS TAGS & BANNERS (Pill-Shaped Functional Status)
-       ===================================================================== */
     .status-tag {
       display: inline-flex;
       align-items: center;
@@ -1561,9 +1516,6 @@
       color: var(--danger-text);
     }
 
-    /* =====================================================================
-       SQL INJECTION COMPARISON PANELS (TAB 6 INTERNAL)
-       ===================================================================== */
     .sqli-panel {
       background-color: var(--surface-1);
       border: 1px solid var(--hairline);
@@ -1610,9 +1562,6 @@
       word-break: break-word;
     }
 
-    /* =====================================================================
-       TECHNICAL DETAIL POPOVER (Pill Trigger + Light Frame + Dark JSON Code)
-       ===================================================================== */
     .tech-popover {
       position: relative;
       display: inline-flex;
@@ -1787,7 +1736,6 @@
       margin-top: 14px;
     }
 
-    /* OrderDetails Filter Grid */
     .od-filter-grid {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -1796,9 +1744,6 @@
       align-items: end;
     }
 
-    /* =====================================================================
-       RESPONSIVE BREAKPOINTS (>1100 desktop, <=1100 tablet, <=600 mobile)
-       ===================================================================== */
     @media (max-width: 1100px) {
       .app-header-inner {
         padding: 14px 24px;
@@ -1956,9 +1901,6 @@
       </div>
     </div>
 
-    <!-- =================================================================
-         VIEW 0: GERBANG LOGIN (2 MODE: INTERNAL STAFF & CUSTOMER)
-         ================================================================= -->
     <section id="viewLoginGate" aria-labelledby="gateHeading">
       <div class="gate-grid">
         <div class="gate-intro">
@@ -2003,7 +1945,6 @@
             </button>
           </div>
 
-          <!-- Gate Tab A: Login Staff Internal -->
           <div id="gatePanelInternal" class="gate-panel" role="tabpanel" aria-labelledby="gateTabInternal">
             <h2 class="panel-title">Login Multi-Role Internal</h2>
             <p class="panel-sub">Masuk sebagai admin, operator, atau manager untuk membuka panel operasional.</p>
@@ -2043,7 +1984,6 @@
             </div>
           </div>
 
-          <!-- Gate Tab B: Akses Cepat Mode Customer -->
           <div id="gatePanelCustomer" class="gate-panel hidden" role="tabpanel" aria-labelledby="gateTabCustomer">
             <h2 class="panel-title">Dashboard Pembelian Customer</h2>
             <p class="panel-sub">Telusuri katalog produk dan lakukan pembelian langsung dengan sesi aplikasi yang valid.
@@ -2070,16 +2010,12 @@
       </div>
     </section>
 
-    <!-- =================================================================
-         VIEW 1: TAMPILAN CUSTOMER (PORTAL PEMBELIAN 2 TAB + MODAL CHECKOUT)
-         ================================================================= -->
     <section id="viewCustomer" class="hidden" aria-labelledby="custViewHeading">
       <div style="margin-bottom:20px;">
         <h1 id="custViewHeading" class="page-title">Portal Pembelian Customer</h1>
         <p class="page-lead">Jelajahi katalog miniatur die-cast, klik Beli untuk checkout cepat, atau pantau riwayat pesanan Anda.</p>
       </div>
 
-      <!-- Navigasi 2 Tab Portal Customer -->
       <div class="customer-nav-bar">
         <nav class="customer-tabbar" role="tablist" aria-label="Menu Portal Customer">
           <button
@@ -2109,7 +2045,6 @@
         <span id="custActiveIndicator" class="spec-label num">Pelanggan Aktif: #10001</span>
       </div>
 
-      <!-- TAB 1 CUSTOMER: KATALOG PRODUK (FULL-WIDTH 3 KOLOM DESKTOP) -->
       <div id="custTab-catalog" role="tabpanel" aria-labelledby="custTabBtn-catalog">
         <div class="surface-dark">
           <div class="surface-header">
@@ -2152,7 +2087,6 @@
         </div>
       </div>
 
-      <!-- TAB 2 CUSTOMER: RIWAYAT PEMBELIAN -->
       <div id="custTab-history" class="hidden" role="tabpanel" aria-labelledby="custTabBtn-history">
         <div class="surface-dark">
           <div class="surface-header">
@@ -2202,7 +2136,6 @@
         </div>
       </div>
 
-      <!-- MODAL POP-UP: CHECKOUT PEMBELIAN -> RINGKASAN PESANAN (CUSTOMER) -->
       <div
         id="custModalBackdrop"
         class="modal-backdrop hidden"
@@ -2224,7 +2157,6 @@
             <button type="button" class="modal-close-btn" aria-label="Tutup modal" onclick="closeCustomerModal()">&times;</button>
           </div>
 
-          <!-- Tahap 1 Modal: Formulir Checkout -->
           <div id="custModalFormView">
             <div class="selected-preview">
               <span class="spec-label">Produk Dipilih</span>
@@ -2279,7 +2211,6 @@
             </form>
           </div>
 
-          <!-- Tahap 2 Modal: Ringkasan Pesanan (Light / Bone Surface) -->
           <div id="custModalSummaryView" class="hidden">
             <div id="custOrderResult"></div>
             <div class="modal-actions">
@@ -2293,9 +2224,6 @@
       </div>
     </section>
 
-    <!-- =================================================================
-         VIEW 2: TAMPILAN ADMIN / INTERNAL (6 TAB OPERASIONAL LENGKAP)
-         ================================================================= -->
     <section id="viewInternal" class="hidden" aria-labelledby="internalViewHeading">
       <div class="internal-strip">
         <div class="internal-strip-meta">
@@ -2314,7 +2242,6 @@
         </div>
       </div>
 
-      <!-- Horizontal Minimalist Tab Bar (DESIGN.md 44px bar + light active surface) -->
       <nav class="vanta-tabbar" role="tablist" aria-label="Modul Operasional Internal">
         <button id="tabBtn-products" type="button" class="vanta-tab is-active" role="tab" aria-selected="true"
           aria-controls="tab-products" onclick="openInternalTab('products')">
@@ -2342,7 +2269,6 @@
         </button>
       </nav>
 
-      <!-- TAB 1: PRODUCTS CRUD -->
       <div id="tab-products" class="internal-pane" role="tabpanel" aria-labelledby="tabBtn-products">
         <div class="workspace-split">
           <div class="surface-dark">
@@ -2452,7 +2378,6 @@
         </div>
       </div>
 
-      <!-- TAB 2: CUSTOMERS CRUD -->
       <div id="tab-customers" class="internal-pane hidden" role="tabpanel" aria-labelledby="tabBtn-customers">
         <div class="workspace-split">
           <div class="surface-dark">
@@ -2539,7 +2464,6 @@
         </div>
       </div>
 
-      <!-- TAB 3: ORDERDETAILS (1 JUTA BARIS + PAGINASI) -->
       <div id="tab-orderdetails" class="internal-pane hidden" role="tabpanel" aria-labelledby="tabBtn-orderdetails">
         <div class="surface-dark">
           <div class="surface-header">
@@ -2610,7 +2534,6 @@
         </div>
       </div>
 
-      <!-- TAB 4: TRANSAKSI CHECKOUT ACID (INTERNAL + DETAIL TEKNIS POPOVER) -->
       <div id="tab-checkout" class="internal-pane hidden" role="tabpanel" aria-labelledby="tabBtn-checkout">
         <div class="checkout-split">
           <div class="surface-dark">
@@ -2643,7 +2566,6 @@
             </form>
           </div>
 
-          <!-- Ringkasan Pesanan Internal (Light Finish Surface + Popover Detail Teknis) -->
           <div class="light-surface">
             <div class="surface-header">
               <div>
@@ -2688,7 +2610,6 @@
         </div>
       </div>
 
-      <!-- TAB 5: LAPORAN AGREGASI -->
       <div id="tab-reports" class="internal-pane hidden" role="tabpanel" aria-labelledby="tabBtn-reports">
         <div class="equal-split">
           <div class="surface-dark">
@@ -2760,7 +2681,6 @@
         </div>
       </div>
 
-      <!-- TAB 6: DEMO KEAMANAN (SQLI + AUDIT LOGS) -->
       <div id="tab-security" class="internal-pane hidden" role="tabpanel" aria-labelledby="tabBtn-security">
         <div class="surface-dark" style="margin-bottom:24px;">
           <div class="surface-header">
@@ -2785,7 +2705,6 @@
           </div>
 
           <div class="equal-split" style="margin-top:20px;">
-            <!-- Sisi Kiri: Rentan -->
             <div class="sqli-panel is-vuln">
               <div class="surface-header" style="margin-bottom:16px; padding-bottom:14px;">
                 <div>
@@ -2829,7 +2748,6 @@
               </div>
             </div>
 
-            <!-- Sisi Kanan: Aman -->
             <div class="sqli-panel is-safe">
               <div class="surface-header" style="margin-bottom:16px; padding-bottom:14px;">
                 <div>
@@ -2997,9 +2915,6 @@
       return data;
     }
 
-    // =========================================================================
-    // TECHNICAL DETAIL POPOVER CONTROLLER (HOVER + CLICK + ESC, INTERNAL ONLY)
-    // =========================================================================
     function positionTechPopover(wrap) {
       const panel = wrap.querySelector(".tech-popover-panel");
       if (!panel) return;
@@ -3105,9 +3020,6 @@
       }
     }
 
-    // =========================================================================
-    // LOGIN GATE & 2-MODE VIEW ORCHESTRATION
-    // =========================================================================
     function switchGateTab(tab) {
       const isInternal = tab === "internal";
       const tInt = document.getElementById("gateTabInternal");
@@ -3230,7 +3142,7 @@
       if (btn2) { btn2.disabled = true; btn2.textContent = "Membuka Dashboard Customer..."; }
 
       try {
-        // Autentikasi sesi valid dengan izin checkout (operator1) agar pembelian berjalan nyata
+        // Login dengan akun operator1 agar sesi mode Customer memiliki izin checkout.
         const data = await apiFetch("/api/auth/login", {
           method: "POST",
           body: JSON.stringify({ username: "operator1", password: "Operator123!" }),
@@ -3254,7 +3166,7 @@
     async function toggleUiMode() {
       if (!currentUser) return;
       if (uiMode === "internal") {
-        // Pastikan sesi saat ini diizinkan melakukan checkout pada mode Customer
+        // Pastikan sesi aktif punya izin checkout sebelum masuk mode Customer.
         if (currentUser.role === "manager") {
           try {
             const data = await apiFetch("/api/auth/login", {
@@ -3303,7 +3215,7 @@
       try {
         await apiFetch("/api/auth/logout", { method: "POST" });
       } catch {
-        // Tetap bersihkan state UI lokal
+        // Tetap bersihkan state lokal meski request logout gagal.
       }
       currentUser = null;
       uiMode = "gate";
@@ -3345,9 +3257,6 @@
       }
     }
 
-    // =========================================================================
-    // INTERNAL TAB SWITCHER
-    // =========================================================================
     function openInternalTab(tabName) {
       if (!INTERNAL_TABS.includes(tabName)) return;
       activeInternalTab = tabName;
@@ -3370,9 +3279,6 @@
       else if (tabName === "security") loadAuditLogs();
     }
 
-    // =========================================================================
-    // SHARED ORDER SUMMARY RENDERER (LIGHT FINISH SCENE, NO RAW JSON)
-    // =========================================================================
     function stockStatusTag(remaining) {
       const n = Number(remaining);
       if (Number.isNaN(n)) return `<span class="status-tag">-</span>`;
@@ -3423,8 +3329,7 @@
         return { summary: rawData, raw: rawData, hydrated: false };
       }
 
-      // Fallback aman bila response POST /api/orders/checkout terpotong (tidak memuat orderNumber/items):
-      // verifikasi baris order terbaru dan sisa stok aktual langsung dari endpoint baca database.
+      // Fallback jika respons checkout tidak memuat orderNumber/items: ambil order terbaru dan stok aktual dari API.
       const code = String(reqPayload.productCode || "").trim();
       const qty = Number(reqPayload.quantityOrdered || 0);
       const custNo = Number(reqPayload.customerNumber);
@@ -3461,7 +3366,7 @@
           latestDetail = odItems[odItems.length - 1];
         }
       } catch {
-        // Jika lookup tambahan gagal, tetap gunakan data permintaan tanpa menampilkan #undefined
+        // Pertahankan data permintaan jika lookup fallback gagal agar tidak tampil #undefined.
       }
 
       const unitPrice = latestDetail
@@ -3560,9 +3465,6 @@
       `;
     }
 
-    // =========================================================================
-    // VIEW 1: PORTAL CUSTOMER (2 TAB, KATALOG 3 KOLOM, MODAL CHECKOUT, RIWAYAT)
-    // =========================================================================
     function setActiveCustomerNumber(num) {
       const parsed = Number(num);
       activeCustomerNumber = !Number.isNaN(parsed) && parsed >= 1 ? parsed : 10001;
@@ -3609,7 +3511,7 @@
         sel.value = currentVal;
         productLinesLoaded = true;
       } catch {
-        // Biarkan opsi default bila endpoint belum dapat diakses
+        // Biarkan opsi default jika endpoint productlines belum dapat diakses.
       }
     }
 
@@ -3828,7 +3730,6 @@
         const summary = resolved.summary;
         const orderTag = summary.orderNumber != null ? `#${summary.orderNumber}` : "baru";
 
-        // Transisi mulus isi modal ke Ringkasan Pesanan (tema light/bone)
         showCustomerOrderSummaryModal(
           summary,
           "Pesanan Anda berhasil diproses dan ketersediaan stok telah diperbarui.",
@@ -3836,7 +3737,6 @@
         );
         showAlert(`Pembelian berhasil! Nomor Order ${orderTag}.`, "success");
 
-        // Refresh otomatis katalog (stok terbaru) dan tab Riwayat Pembelian
         loadCustomerCatalog();
         loadCustomerOrderHistory();
       } catch (err) {
@@ -3932,9 +3832,6 @@
       );
     }
 
-    // =========================================================================
-    // TAB 1 INTERNAL: PRODUCTS CRUD
-    // =========================================================================
     async function loadProducts() {
       const tbody = document.getElementById("prodTableBody");
       tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted); padding:18px 12px;">Memuat data produk...</td></tr>`;
@@ -4040,9 +3937,6 @@
       }
     }
 
-    // =========================================================================
-    // TAB 2 INTERNAL: CUSTOMERS CRUD
-    // =========================================================================
     async function loadCustomers() {
       const tbody = document.getElementById("custTableBody");
       tbody.innerHTML = `<tr><td colspan="7" style="color:var(--muted); padding:18px 12px;">Memuat data pelanggan...</td></tr>`;
@@ -4159,9 +4053,6 @@
       }
     }
 
-    // =========================================================================
-    // TAB 3 INTERNAL: ORDERDETAILS (1 JUTA BARIS)
-    // =========================================================================
     function resetOdFilter() {
       document.getElementById("odOrderNo").value = "";
       document.getElementById("odProdCode").value = "";
@@ -4211,9 +4102,6 @@
       }
     }
 
-    // =========================================================================
-    // TAB 4 INTERNAL: CHECKOUT ACID + POPOVER DETAIL TEKNIS
-    // =========================================================================
     async function doCheckout(e) {
       e.preventDefault();
       const box = document.getElementById("checkoutResult");
@@ -4282,9 +4170,6 @@
       }
     }
 
-    // =========================================================================
-    // TAB 5 INTERNAL: LAPORAN AGREGASI
-    // =========================================================================
     async function loadMonthlySales() {
       const tbody = document.getElementById("repMonthlyBody");
       tbody.innerHTML = `<tr><td colspan="4" style="color:var(--muted); padding:18px 12px;">Menghitung agregasi bulanan...</td></tr>`;
@@ -4336,9 +4221,6 @@
       loadTopProducts();
     }
 
-    // =========================================================================
-    // TAB 6 INTERNAL: DEMO KEAMANAN (SQLI RENTAN VS AMAN + AUDIT LOGS)
-    // =========================================================================
     function setSqliPreset(val) {
       document.getElementById("sqliInput").value =
         Object.prototype.hasOwnProperty.call(SQLI_PRESETS, val)
@@ -4392,7 +4274,6 @@
       closeTechPopover(vulnTechWrap);
       closeTechPopover(safeTechWrap);
 
-      // 1. Endpoint Rentan
       try {
         const v = await apiFetch(`/api/security/sqli-vulnerable?customerName=${payload}`);
         const count = Number(v.count || 0);
@@ -4438,7 +4319,6 @@
         vulnTechWrap.classList.remove("hidden");
       }
 
-      // 2. Endpoint Aman
       try {
         const s = await apiFetch(`/api/security/sqli-safe?customerName=${payload}`);
         const count = Number(s.count || 0);

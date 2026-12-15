@@ -1,4 +1,4 @@
-"""Simulasi Tahap 5: Full Backup, Bencana (DELETE tanpa WHERE), dan PITR pada classicmodels_sbd."""
+"""Simulasi full backup, bencana DELETE tanpa WHERE, dan PITR pada classicmodels_sbd."""
 
 from datetime import date, datetime
 from pathlib import Path
@@ -29,7 +29,6 @@ NEW_PAYMENT_ROWS = [
 
 
 def load_db_config() -> dict:
-    """Muat konfigurasi koneksi root MySQL dari .env dengan nilai default lokal."""
     if ENV_PATH.exists():
         load_dotenv(ENV_PATH)
 
@@ -43,7 +42,6 @@ def load_db_config() -> dict:
 
 
 def open_connection(cfg: dict):
-    """Buka koneksi MySQL baru dengan autocommit nonaktif agar transaksi terkontrol."""
     return mysql.connector.connect(
         host=cfg["host"],
         port=cfg["port"],
@@ -54,11 +52,9 @@ def open_connection(cfg: dict):
 
 
 def detect_mysql_binaries(conn) -> dict[str, Path]:
-    """Deteksi otomatis lokasi mysqldump.exe, mysql.exe, dan mysqlbinlog.exe."""
     needed = ("mysqldump.exe", "mysql.exe", "mysqlbinlog.exe")
     found: dict[str, Path] = {}
 
-    # 1. Cek langsung di PATH sistem
     for exe in needed:
         hit = shutil.which(exe) or shutil.which(exe.replace(".exe", ""))
         if hit:
@@ -67,7 +63,6 @@ def detect_mysql_binaries(conn) -> dict[str, Path]:
     if len(found) == len(needed):
         return found
 
-    # 2. Cari di direktori instalasi MySQL lokal & Laragon
     candidate_dirs: list[Path] = []
     cur = conn.cursor()
     cur.execute("SHOW VARIABLES LIKE 'basedir'")
@@ -102,7 +97,7 @@ def detect_mysql_binaries(conn) -> dict[str, Path]:
 
 
 def get_binlog_info(conn) -> dict:
-    """Ambil konfigurasi binary log aktif dan status posisi terkini (MySQL 9.x)."""
+    # Gunakan SHOW BINARY LOG STATUS karena MySQL 9.x menghapus SHOW MASTER STATUS.
     cur = conn.cursor()
     cur.execute("SHOW VARIABLES LIKE 'log_bin'")
     log_bin_row = cur.fetchone()
@@ -138,7 +133,6 @@ def get_binlog_info(conn) -> dict:
 
 
 def collect_table_metrics(conn) -> dict[str, dict]:
-    """Hitung SELECT COUNT(*) dan CHECKSUM TABLE untuk seluruh tabel verifikasi."""
     metrics: dict[str, dict] = {}
     cur = conn.cursor()
 
@@ -158,7 +152,7 @@ def collect_table_metrics(conn) -> dict[str, dict]:
 
 
 def parse_dump_binlog_header(dump_path: Path) -> tuple[str, int]:
-    """Baca nama file binlog dan posisi awal dari komentar CHANGE REPLICATION SOURCE TO."""
+    # Baca file dan posisi binlog awal dari komentar CHANGE REPLICATION SOURCE TO pada header dump.
     pattern = re.compile(
         r"CHANGE\s+(?:REPLICATION\s+SOURCE|MASTER)\s+TO\s+"
         r"(?:SOURCE|MASTER)_LOG_FILE='([^']+)',\s*(?:SOURCE|MASTER)_LOG_POS=(\d+)"
@@ -179,7 +173,7 @@ def parse_dump_binlog_header(dump_path: Path) -> tuple[str, int]:
 
 
 def make_mysql_env(password: str) -> dict:
-    """Siapkan environment subprocess dengan MYSQL_PWD agar tidak muncul warning CLI."""
+    # Kirim password lewat MYSQL_PWD agar tidak muncul di argumen proses atau warning CLI.
     env = os.environ.copy()
     env["MYSQL_PWD"] = password
     return env
@@ -191,19 +185,17 @@ def copy_active_binlog(
     binlog_dir: str,
     binlog_file: str,
 ) -> tuple[Path, str]:
-    """Salin file binlog aktif ke folder backups/ agar aman selama proses restore."""
+    # Salin binlog aktif ke backups/ sebelum restore; fallback ke mysqlbinlog --raw bila folder data terkunci.
     src_path = Path(binlog_dir) / binlog_file
     dst_path = BACKUPS_DIR / binlog_file
 
     if dst_path.exists():
         dst_path.unlink()
 
-    # Utamakan salin langsung dari direktori data MySQL bila terbaca
     try:
         shutil.copy2(src_path, dst_path)
         return dst_path, f'Copy-Item "{src_path}" "{dst_path}"'
     except OSError:
-        # Fallback resmi MySQL: tarik file binlog biner mentah lewat mysqlbinlog --raw
         prefix = str(BACKUPS_DIR) + os.sep
         cmd = [
             str(bins["mysqlbinlog.exe"]),
@@ -238,7 +230,7 @@ def find_stop_position_before_delete(
     start_pos: int,
     db_name: str,
 ) -> tuple[int, dict]:
-    """Temukan posisi binlog tepat sebelum transaksi DELETE FROM payments."""
+    # Catat awal transaksi (GTID/BEGIN) untuk menentukan stop-position tepat sebelum DELETE FROM payments.
     cur = conn.cursor()
     cur.execute(f"SHOW BINLOG EVENTS IN '{binlog_file}' FROM {start_pos}")
     events = cur.fetchall()
@@ -248,13 +240,11 @@ def find_stop_position_before_delete(
     last_table_map = ""
     target_table = f"{db_name}.payments".lower()
 
-    for log_name, pos, event_type, _server_id, end_log_pos, info in events:
+    for log_name, pos, event_type, _server_id, _end_log_pos, info in events:
         pos = int(pos)
-        end_log_pos = int(end_log_pos)
         etype = str(event_type)
         info_str = str(info or "")
 
-        # Tandai awal setiap transaksi (Gtid atau BEGIN)
         if etype in ("Gtid", "Anonymous_Gtid"):
             tx_start_pos = pos
         elif etype == "Query" and info_str.strip().upper() == "BEGIN":
@@ -298,7 +288,7 @@ def verify_binlog_slice_content(
     stop_pos: int,
     db_name: str,
 ) -> tuple[int, int]:
-    """Pastikan potongan binlog PITR memuat 5 INSERT baru dan 0 DELETE payments."""
+    # Pastikan potongan binlog PITR berisi 5 INSERT baru dan 0 DELETE payments.
     cmd = [
         str(bins["mysqlbinlog.exe"]),
         "--base64-output=decode-rows",
@@ -319,7 +309,6 @@ def verify_binlog_slice_content(
 
 
 def print_metrics_table(title: str, metrics: dict[str, dict]) -> None:
-    """Cetak tabel COUNT(*) dan CHECKSUM TABLE secara rapi."""
     print(f"\n[{title}]")
     print(f"  {'Tabel':<16} {'COUNT(*)':>14} {'CHECKSUM TABLE':>18}")
     print("  " + "-" * 50)
@@ -329,7 +318,6 @@ def print_metrics_table(title: str, metrics: dict[str, dict]) -> None:
 
 
 def main() -> None:
-    """Jalankan seluruh simulasi Tahap 5 (Backup -> Perubahan -> Bencana -> PITR -> Verifikasi)."""
     cfg = load_db_config()
     BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -337,7 +325,6 @@ def main() -> None:
     print("TAHAP 5: BACKUP, SIMULASI BENCANA, DAN POINT-IN-TIME RECOVERY (PITR)")
     print("=" * 84)
 
-    # 1. Deteksi binary MySQL & status binary log aktif
     conn = open_connection(cfg)
     try:
         bins = detect_mysql_binaries(conn)
@@ -352,7 +339,7 @@ def main() -> None:
         print(f"  Format / GTID    : {binlog_init['binlog_format']} / gtid_mode={binlog_init['gtid_mode']}")
         print(f"  Folder backup    : {BACKUPS_DIR}")
 
-        # Bersihkan sisa data simulasi terdahulu (jika skrip dijalankan ulang) sebelum Full Backup
+        # Bersihkan sisa data PITR_NEW_% bila skrip dijalankan ulang sebelum Full Backup.
         cur = conn.cursor()
         cur.execute("DELETE FROM payments WHERE checkNumber LIKE 'PITR_NEW_%'")
         cleaned = cur.rowcount
@@ -363,7 +350,6 @@ def main() -> None:
     finally:
         conn.close()
 
-    # 2a. FULL BACKUP
     print("\n" + "-" * 84)
     print("[2a] FULL BACKUP (mysqldump --single-transaction --routines --triggers --source-data=2)")
     print("-" * 84)
@@ -408,7 +394,6 @@ def main() -> None:
     print(f"  Lama proses      : {dump_elapsed:.2f} detik")
     print(f"  Header binlog    : SOURCE_LOG_FILE='{start_binlog_file}', SOURCE_LOG_POS={start_binlog_pos}")
 
-    # 2b. PERUBAHAN PASCA FULL BACKUP (5 BARIS BARU DI PAYMENTS)
     print("\n" + "-" * 84)
     print("[2b] TRANSAKSI BARU PASCA FULL BACKUP (5 BARIS PITR_NEW_001..005)")
     print("-" * 84)
@@ -438,7 +423,6 @@ def main() -> None:
     finally:
         conn.close()
 
-    # 2c. SIMULASI BENCANA (DELETE FROM payments TANPA WHERE)
     print("\n" + "-" * 84)
     print("[2c] SIMULASI BENCANA: DELETE FROM payments (TANPA WHERE)")
     print("-" * 84)
@@ -466,7 +450,6 @@ def main() -> None:
         if payments_after_disaster != 0:
             raise RuntimeError("Simulasi bencana gagal: tabel payments tidak kosong.")
 
-        # Amankan salinan binlog aktif ke backups/ sebelum proses restore
         if binlog_after_disaster["file"] != start_binlog_file:
             raise RuntimeError(
                 f"File binlog berotasi dari {start_binlog_file} ke {binlog_after_disaster['file']} saat simulasi."
@@ -478,7 +461,6 @@ def main() -> None:
         print(f"  Salinan binlog   : {copied_binlog_path} ({copied_binlog_path.stat().st_size:,} bytes)")
         print(f"  Perintah salin   : {copy_cmd_str}")
 
-        # Cari posisi tepat sebelum transaksi DELETE FROM payments
         stop_pos, del_meta = find_stop_position_before_delete(
             conn, start_binlog_file, start_binlog_pos, cfg["database"]
         )
@@ -496,14 +478,12 @@ def main() -> None:
     finally:
         conn.close()
 
-    # 2d. RECOVERY + PITR (PENGUKURAN RTO AKTUAL)
     print("\n" + "-" * 84)
     print("[2d] RECOVERY FULL BACKUP + REPLAY BINLOG PITR (PENGUKURAN RTO AKTUAL)")
     print("-" * 84)
 
     t_rto_start = time.perf_counter()
 
-    # Langkah 1: Restore Full Backup
     restore_cmd = [
         str(bins["mysql.exe"]),
         f"--host={cfg['host']}",
@@ -529,7 +509,6 @@ def main() -> None:
         raise RuntimeError(f"Restore full backup gagal: {res_restore.stderr.decode('utf-8', errors='replace')}")
     print(f"     Selesai dalam : {restore_elapsed:.2f} detik ({restore_elapsed / 60:.2f} menit)")
 
-    # Langkah 2: Replay Binary Log dari start_pos sampai stop_pos
     binlog_replay_cmd = [
         str(bins["mysqlbinlog.exe"]),
         f"--database={cfg['database']}",
@@ -537,7 +516,7 @@ def main() -> None:
         f"--stop-position={stop_pos}",
     ]
     if binlog_init["gtid_mode"] == "ON":
-        # Lewati GTID lama agar transaksi tidak di-skip oleh server yang sama
+        # Lewati GTID lama agar replay binlog tidak di-skip oleh server yang sama.
         binlog_replay_cmd.append("--skip-gtids")
     binlog_replay_cmd.append(str(copied_binlog_path))
 
@@ -575,7 +554,6 @@ def main() -> None:
     print(f"     Selesai dalam : {pitr_elapsed:.2f} detik")
     print(f"\n  >>> TOTAL RTO AKTUAL : {total_rto:.2f} detik ({total_rto / 60:.2f} menit) <<<")
 
-    # 2e. VERIFIKASI 100% IDENTIK
     print("\n" + "-" * 84)
     print("[2e] VERIFIKASI INTEGRITAS DATA (SEBELUM BENCANA VS SESUDAH RECOVERY)")
     print("-" * 84)

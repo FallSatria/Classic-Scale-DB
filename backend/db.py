@@ -19,7 +19,7 @@ _pool: pooling.MySQLConnectionPool | None = None
 
 
 def get_pool() -> pooling.MySQLConnectionPool:
-    """Inisialisasi connection pool secara lazy agar ramah terhadap container & startup."""
+    # Inisialisasi lazy agar koneksi baru dibuka saat pertama kali dibutuhkan.
     global _pool
     if _pool is None:
         _pool = pooling.MySQLConnectionPool(
@@ -38,7 +38,6 @@ def get_pool() -> pooling.MySQLConnectionPool:
 
 @contextmanager
 def get_db_connection(autocommit: bool = True) -> Iterator[pooling.PooledMySQLConnection]:
-    """Ambil koneksi dari pool dan kembalikan secara aman setelah selesai."""
     conn = get_pool().get_connection()
     try:
         conn.autocommit = autocommit

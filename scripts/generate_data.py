@@ -12,7 +12,6 @@ from faker import Faker
 import mysql.connector
 
 
-# Konfigurasi koneksi database dan lokasi file
 DB_HOST = os.environ.get("DB_HOST", "localhost")
 DB_PORT = int(os.environ.get("DB_PORT", "3306"))
 DB_NAME = os.environ.get("DB_NAME", "classicmodels_sbd")
@@ -23,8 +22,6 @@ UPLOAD_DIR = Path(r"D:\Uploads")
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 JMETER_OUTPUT = PROJECT_ROOT / "jmeter" / "test_data.csv"
 
-# Target jumlah baris setiap tabel
-NUM_OFFICES = 10
 NUM_EMPLOYEES = 50
 NUM_PRODUCTS = 5_000
 NUM_CUSTOMERS = 10_000
@@ -35,7 +32,6 @@ NUM_JMETER_SAMPLES = 2_000
 
 SEED = 42
 
-# Daftar 8 lini produk dengan bobot tidak seragam agar realistis
 PRODUCT_LINES = [
     ("Classic Cars", 0.24, "Replika mobil klasik ikonik era 1950 hingga 1970 dengan detail interior lengkap."),
     ("Vintage Cars", 0.17, "Koleksi mobil antik pra-perang dan awal abad ke-20 berbahan die-cast."),
@@ -67,7 +63,6 @@ VENDORS = [
     ("Nusantara Scale Works", 0.03),
 ]
 
-# Data kantor cabang (10 kantor lintas wilayah)
 OFFICE_LOCATIONS = [
     ("1", "Jakarta", "DKI Jakarta", "Indonesia", "10220", "APAC"),
     ("2", "Surabaya", "Jawa Timur", "Indonesia", "60271", "APAC"),
@@ -81,15 +76,12 @@ OFFICE_LOCATIONS = [
     ("10", "Berlin", "", "Germany", "10117", "EMEA"),
 ]
 
-# Distribusi kota pelanggan tidak seragam (kota hub utama mendominasi)
 CUSTOMER_CITIES = [
-    # Tier 1 (~46% pelanggan)
     ("Jakarta", "DKI Jakarta", "Indonesia", 0.14),
     ("New York", "NY", "USA", 0.10),
     ("London", "", "UK", 0.08),
     ("Tokyo", "Tokyo", "Japan", 0.07),
     ("Singapore", "", "Singapore", 0.07),
-    # Tier 2 (~34% pelanggan)
     ("Surabaya", "Jawa Timur", "Indonesia", 0.055),
     ("Bandung", "Jawa Barat", "Indonesia", 0.050),
     ("Los Angeles", "CA", "USA", 0.045),
@@ -99,7 +91,6 @@ CUSTOMER_CITIES = [
     ("Sydney", "NSW", "Australia", 0.030),
     ("Osaka", "Osaka", "Japan", 0.030),
     ("Toronto", "ON", "Canada", 0.030),
-    # Tier 3 (~20% pelanggan)
     ("Medan", "Sumatera Utara", "Indonesia", 0.022),
     ("Semarang", "Jawa Tengah", "Indonesia", 0.020),
     ("Makassar", "Sulawesi Selatan", "Indonesia", 0.018),
@@ -162,7 +153,6 @@ TABLES_LOAD_ORDER = [
 
 
 def clean_text(value: str, max_len: int) -> str:
-    """Bersihkan karakter pemecah CSV dan potong sesuai panjang kolom."""
     cleaned = (
         value.replace("\r", " ")
         .replace("\n", " ")
@@ -175,7 +165,6 @@ def clean_text(value: str, max_len: int) -> str:
 
 
 def build_cum_weights(weights: list[float]) -> tuple[list[float], float]:
-    """Bangun daftar bobot kumulatif untuk pemilihan acak cepat berbasis bisect."""
     cum = []
     total = 0.0
     for w in weights:
@@ -185,7 +174,6 @@ def build_cum_weights(weights: list[float]) -> tuple[list[float], float]:
 
 
 def weighted_pick(items, cum_weights: list[float], total_weight: float, rng: random.Random):
-    """Ambil satu elemen berdasarkan bobot kumulatif."""
     idx = bisect_left(cum_weights, rng.random() * total_weight)
     if idx >= len(items):
         idx = len(items) - 1
@@ -193,7 +181,6 @@ def weighted_pick(items, cum_weights: list[float], total_weight: float, rng: ran
 
 
 def generate_offices(fake: Faker, rng: random.Random, csv_path: Path) -> list[str]:
-    """Generate 10 data kantor cabang."""
     office_codes = []
     with csv_path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f, lineterminator="\n")
@@ -215,7 +202,7 @@ def generate_offices(fake: Faker, rng: random.Random, csv_path: Path) -> list[st
 def generate_employees(
     fake: Faker, rng: random.Random, office_codes: list[str], csv_path: Path
 ) -> list[int]:
-    """Generate 50 karyawan dengan hierarki reportsTo top-down agar FK selalu valid."""
+    # Susun hierarki reportsTo top-down agar self-referencing FK selalu valid saat import.
     sales_rep_ids = []
     used_emails = set()
 
@@ -232,7 +219,6 @@ def generate_employees(
             last_name = clean_text(fake.last_name(), 50)
             ext = f"x{2000 + emp_no}"
 
-            # Pastikan email selalu unik
             base_local = f"{first_name.lower()}.{last_name.lower()}.{emp_no}"
             base_local = "".join(ch for ch in base_local if ch.isalnum() or ch == ".")
             email = f"{base_local}@classicscale.com"[:100]
@@ -240,7 +226,6 @@ def generate_employees(
                 email = f"{base_local}.{rng.randint(10, 99)}@classicscale.com"[:100]
             used_emails.add(email)
 
-            # Susun hierarki: 1 President -> 2 VP -> 10 Manager -> 37 Sales Rep
             if i == 0:
                 office = office_codes[0]
                 reports_to = ""
@@ -267,7 +252,6 @@ def generate_employees(
 
 
 def generate_productlines(csv_path: Path) -> None:
-    """Generate 8 lini produk utama."""
     with csv_path.open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f, lineterminator="\n")
         writer.writerow(["productLine", "textDescription", "htmlDescription", "image"])
@@ -279,7 +263,6 @@ def generate_productlines(csv_path: Path) -> None:
 def generate_products(
     fake: Faker, rng: random.Random, csv_path: Path
 ) -> tuple[list[str], list[float], list[float]]:
-    """Generate 5.000 produk dengan stok 1.000-25.000 dan terurut berdasarkan productCode."""
     line_names = [item[0] for item in PRODUCT_LINES]
     line_cum, line_total = build_cum_weights([item[1] for item in PRODUCT_LINES])
     scale_cum, scale_total = build_cum_weights(SCALE_WEIGHTS)
@@ -331,7 +314,7 @@ def generate_products(
             buy_price, msrp,
         ))
 
-    # Urutkan sesuai clustered Primary Key (productCode)
+    # Urutkan sesuai clustered primary key agar LOAD DATA INFILE lebih cepat.
     rows.sort(key=lambda r: r[0])
 
     product_codes = []
@@ -356,7 +339,6 @@ def generate_products(
 def generate_customers(
     fake: Faker, rng: random.Random, sales_rep_ids: list[int], csv_path: Path
 ) -> list[int]:
-    """Generate 10.000 pelanggan dengan distribusi kota tidak seragam."""
     city_cum, city_total = build_cum_weights([c[3] for c in CUSTOMER_CITIES])
     customer_ids = []
     vip_cutoff = int(NUM_CUSTOMERS * 0.20)
@@ -383,7 +365,6 @@ def generate_customers(
             addr2 = f"Floor {rng.randint(1, 25)}" if rng.random() < 0.35 else ""
             postal = clean_text(fake.postcode(), 15) if rng.random() < 0.92 else ""
 
-            # Sekitar 85% pelanggan memiliki sales rep; 20% pelanggan pertama dianggap segmen VIP
             sales_rep = rng.choice(sales_rep_ids) if rng.random() < 0.85 else ""
             if i < vip_cutoff:
                 credit_limit = f"{round(rng.uniform(85_000, 250_000), 2):.2f}"
@@ -404,10 +385,9 @@ def generate_customers(
 
 
 def build_seasonal_dates() -> tuple[list[str], list[float], float, list[int]]:
-    """Siapkan kalender 2023-2026 dengan bobot musiman (lonjakan tajam di Q4)."""
     start_dt = date(2023, 1, 1)
     end_dt = date(2026, 12, 31)
-    # Tambah buffer sampai akhir Jan 2027 agar lookup requiredDate/shippedDate selalu aman
+    # Tambah buffer hingga akhir Jan 2027 agar offset requiredDate/shippedDate selalu aman.
     buffer_end = date(2027, 1, 31)
 
     all_date_strs = []
@@ -416,7 +396,6 @@ def build_seasonal_dates() -> tuple[list[str], list[float], float, list[int]]:
         all_date_strs.append(cur.isoformat())
         cur += timedelta(days=1)
 
-    # Bobot bulanan: lonjakan kuat pada Oktober, November, dan Desember (Q4)
     month_weights = {
         1: 0.72, 2: 0.68, 3: 0.80,
         4: 0.88, 5: 0.94, 6: 1.00,
@@ -448,35 +427,30 @@ def generate_orders_details_payments_and_jmeter(
     payments_csv: Path,
     jmeter_csv: Path,
 ) -> dict[str, float]:
-    """Generate orders (250k), orderdetails (>=1M), payments (20k), dan 2.000 sampel JMeter."""
     all_date_strs, date_cum, date_total, date_months = build_seasonal_dates()
     valid_days = len(date_cum)
 
-    # Pisahkan pelanggan: 20% teratas (VIP) menyumbang 60% order
+    # Pisahkan 20% pelanggan teratas (VIP) untuk menyumbang 60% order.
     vip_count = int(len(customer_ids) * 0.20)
     vip_customers = customer_ids[:vip_count]
     reg_customers = customer_ids[vip_count:]
 
-    # Bangun popularitas produk berbobot Zipf dengan urutan peringkat acak
     num_products = len(product_codes)
     ranked_indices = list(range(num_products))
     rng.shuffle(ranked_indices)
     zipf_weights = [1.0 / ((rank + 1) ** 0.85) for rank in range(num_products)]
     zipf_cum, zipf_total = build_cum_weights(zipf_weights)
 
-    # Distribusi status order realistis
     statuses = ["Shipped", "Resolved", "Cancelled", "In Process", "On Hold", "Disputed"]
     status_cum, status_total = build_cum_weights([0.80, 0.04, 0.05, 0.05, 0.03, 0.03])
     shipped_statuses = {"Shipped", "Resolved", "Disputed"}
 
-    # Bobot jumlah item per order (3-5 produk unik, rata-rata 4,06 agar pasti > 1.000.000 baris)
     item_counts = [3, 4, 5]
     item_cum, item_total = build_cum_weights([0.24, 0.46, 0.30])
 
-    # Pre-sample kandidat pembayaran dari order valid agar nominal payment realistis
     payment_candidates = []
     jmeter_samples = []
-    sample_stride = NUM_ORDERS // NUM_JMETER_SAMPLES  # 250.000 / 2.000 = 125
+    sample_stride = NUM_ORDERS // NUM_JMETER_SAMPLES
 
     total_details = 0
     q4_orders = 0
@@ -501,14 +475,12 @@ def generate_orders_details_payments_and_jmeter(
         for i in range(NUM_ORDERS):
             order_no = 100_001 + i
 
-            # Distribusi pelanggan 20% VIP -> 60% order
             if rng.random() < 0.60:
                 cust_no = vip_customers[rng.randrange(vip_count)]
                 vip_orders += 1
             else:
                 cust_no = reg_customers[rng.randrange(len(reg_customers))]
 
-            # Tanggal order dengan lonjakan musiman Q4
             day_idx = bisect_left(date_cum, rng.random() * date_total)
             if day_idx >= valid_days:
                 day_idx = valid_days - 1
@@ -526,7 +498,6 @@ def generate_orders_details_payments_and_jmeter(
             else:
                 shipped_date = ""
 
-            # Sekitar 22% order memiliki catatan (lebih sering untuk status bermasalah)
             if status in ("Disputed", "On Hold", "Cancelled") and rng.random() < 0.65:
                 comment = rng.choice(ORDER_COMMENTS_BY_STATUS[status])
             elif rng.random() < 0.15:
@@ -539,14 +510,13 @@ def generate_orders_details_payments_and_jmeter(
                 status, comment, cust_no,
             ])
 
-            # Pastikan total orderdetails selalu menembus minimal 1.000.000 baris
+            # Pastikan total orderdetails selalu menembus minimal 1.000.000 baris.
             remaining_orders = NUM_ORDERS - i - 1
             needed_min = MIN_ORDERDETAILS - total_details - (remaining_orders * 5)
             k = weighted_pick(item_counts, item_cum, item_total, rng)
             if needed_min > k:
                 k = min(5, max(3, needed_min))
 
-            # Pilih k produk unik berbobot Zipf
             chosen_idx = set()
             while len(chosen_idx) < k:
                 r_pos = bisect_left(zipf_cum, rng.random() * zipf_total)
@@ -554,14 +524,13 @@ def generate_orders_details_payments_and_jmeter(
                     r_pos = num_products - 1
                 chosen_idx.add(ranked_indices[r_pos])
 
-            # Urutkan indeks produk -> langsung terurut per (orderNumber, productCode)
+            # Urutkan indeks produk agar CSV langsung mengikuti PK (orderNumber, productCode).
             sorted_idx = sorted(chosen_idx)
             order_total = 0.0
             picked_code_for_sample = product_codes[sorted_idx[0]]
 
             for line_no, p_idx in enumerate(sorted_idx, start=1):
                 qty = rng.randint(10, 75)
-                # Harga satuan realistis di antara 115% buyPrice dan MSRP
                 low_p = buy_prices[p_idx] * 1.15
                 high_p = msrps[p_idx]
                 if low_p > high_p:
@@ -575,20 +544,16 @@ def generate_orders_details_payments_and_jmeter(
 
             total_details += k
 
-            # Simpan sampel data riil untuk JMeter (2.000 baris merata)
             if i % sample_stride == 0 and len(jmeter_samples) < NUM_JMETER_SAMPLES:
                 jmeter_samples.append((cust_no, picked_code_for_sample, order_no, status))
 
-            # Kumpulkan kandidat pembayaran dari order yang selesai/dikirim
             if status in ("Shipped", "Resolved") and rng.random() < 0.14:
                 pay_date = all_date_strs[day_idx + rng.randint(2, 20)]
                 payment_candidates.append((cust_no, pay_date, round(order_total, 2)))
 
-    # Bangun tepat 20.000 baris payments unik dan terurut sesuai PK (customerNumber, checkNumber)
     rng.shuffle(payment_candidates)
     selected_payments = payment_candidates[:NUM_PAYMENTS]
 
-    # Antisipasi jika kandidat kebetulan kurang dari 20.000
     while len(selected_payments) < NUM_PAYMENTS:
         cust_no = vip_customers[rng.randrange(vip_count)] if rng.random() < 0.60 else reg_customers[rng.randrange(len(reg_customers))]
         day_idx = bisect_left(date_cum, rng.random() * date_total)
@@ -608,7 +573,6 @@ def generate_orders_details_payments_and_jmeter(
         w_pay.writerow(["customerNumber", "checkNumber", "paymentDate", "amount"])
         w_pay.writerows(payment_rows)
 
-    # Tulis 2.000 sampel riil untuk stress test JMeter
     jmeter_csv.parent.mkdir(parents=True, exist_ok=True)
     rng.shuffle(jmeter_samples)
     with jmeter_csv.open("w", newline="", encoding="utf-8") as f_jm:
@@ -626,7 +590,7 @@ def generate_orders_details_payments_and_jmeter(
 
 
 def clear_existing_tables(cursor) -> None:
-    """Bersihkan 8 tabel utama secara aman dari child ke parent dengan FK tetap aktif."""
+    # Hapus dari tabel child ke parent agar FOREIGN_KEY_CHECKS tetap aktif.
     cursor.execute("SELECT COUNT(*) FROM offices")
     if cursor.fetchone()[0] == 0:
         cursor.execute("SELECT COUNT(*) FROM orders")
@@ -646,7 +610,6 @@ def clear_existing_tables(cursor) -> None:
 
 
 def load_all_csv_to_mysql(conn, upload_dir: Path) -> None:
-    """Muat seluruh CSV ke MySQL dengan LOAD DATA INFILE, autocommit=0, dan FK aktif."""
     cursor = conn.cursor()
     cursor.execute("SET autocommit = 0")
     cursor.execute("SET FOREIGN_KEY_CHECKS = 1")
@@ -795,7 +758,6 @@ def load_all_csv_to_mysql(conn, upload_dir: Path) -> None:
 def print_verification_report(
     conn, gen_time: float, import_time: float, total_time: float, stats: dict[str, float]
 ) -> None:
-    """Cetak laporan durasi, SELECT COUNT(*), dan ukuran tabel dari information_schema."""
     cursor = conn.cursor()
 
     print("\n" + "=" * 72)
@@ -812,7 +774,6 @@ def print_verification_report(
     )
     print(f"Sampel JMeter      -> {int(stats['jmeter_rows']):,} baris diekspor ke {JMETER_OUTPUT}")
 
-    # a. Verifikasi SELECT COUNT(*) untuk setiap tabel
     print("\n[1] Hasil SELECT COUNT(*) per Tabel:")
     print(f"  {'Tabel':<18} {'Jumlah Baris':>15}")
     print("  " + "-" * 35)
@@ -825,7 +786,6 @@ def print_verification_report(
     print("  " + "-" * 35)
     print(f"  {'TOTAL':<18} {grand_rows:>15,}")
 
-    # b. Ukuran tabel dari information_schema.TABLES (dalam MB)
     print("\n[2] Ukuran Tabel dari information_schema.TABLES (MB):")
     cursor.execute(
         """
@@ -870,7 +830,6 @@ def print_verification_report(
 
 
 def main() -> None:
-    """Jalankan seluruh alur generate CSV, import MySQL, dan verifikasi."""
     overall_start = time.perf_counter()
 
     UPLOAD_DIR.mkdir(parents=True, exist_ok=True)

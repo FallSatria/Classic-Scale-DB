@@ -78,7 +78,7 @@ class CheckoutRequest(BaseModel):
 
     @model_validator(mode="after")
     def normalize_items(self) -> "CheckoutRequest":
-        """Dukung payload 1 produk langsung maupun daftar multi-item."""
+        # Dukung payload satu produk langsung maupun daftar multi-item.
         if self.items and len(self.items) > 0:
             return self
         if self.productCode and self.quantityOrdered:

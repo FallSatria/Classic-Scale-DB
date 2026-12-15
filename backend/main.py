@@ -1,4 +1,4 @@
-"""Aplikasi Web FastAPI Classic-Scale-DB (Tahap 3 & Tahap 6B)."""
+"""Aplikasi FastAPI Classic-Scale-DB."""
 
 from decimal import Decimal
 import math
@@ -43,7 +43,7 @@ app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 def serialize_row(row: dict) -> dict:
-    """Konversi nilai Decimal/datetime/bytes dari MySQL agar aman diserialisasi ke JSON."""
+    # Konversi Decimal, bytes, dan datetime MySQL agar aman diserialisasi JSON.
     clean = {}
     for key, val in row.items():
         if isinstance(val, Decimal):
@@ -59,7 +59,6 @@ def serialize_row(row: dict) -> dict:
 
 @app.get("/", include_in_schema=False)
 def serve_frontend():
-    """Sajikan antarmuka web utama pada root URL."""
     index_file = STATIC_DIR / "index.html"
     if not index_file.exists():
         raise HTTPException(status_code=404, detail="Halaman index.html belum tersedia.")
@@ -68,7 +67,6 @@ def serve_frontend():
 
 @app.get("/api/health")
 def health_check():
-    """Cek kesehatan server aplikasi dan koneksi pool MySQL."""
     with get_db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("SELECT 1, CURRENT_USER()")
@@ -82,12 +80,8 @@ def health_check():
     }
 
 
-# =============================================================================
-# 1. AUTENTIKASI MULTI-ROLE (BCRYPT + JWT JSON & HTTPONLY COOKIE)
-# =============================================================================
 @app.post("/api/auth/login")
 def login(payload: LoginRequest, response: Response):
-    """Verifikasi kredensial dengan bcrypt lalu terbitkan JWT di JSON & HttpOnly cookie."""
     with get_db_connection() as conn:
         cursor = conn.cursor(dictionary=True)
         cursor.execute(
@@ -133,23 +127,17 @@ def login(payload: LoginRequest, response: Response):
 
 @app.get("/api/auth/me")
 def get_me(current_user: dict = Depends(get_current_user)):
-    """Kembalikan profil user yang sedang aktif."""
     return {"user": current_user}
 
 
 @app.post("/api/auth/logout")
 def logout(response: Response):
-    """Hapus cookie autentikasi untuk mengakhiri sesi."""
     response.delete_cookie(key=COOKIE_NAME, path="/")
     return {"message": "Berhasil logout."}
 
 
-# =============================================================================
-# 2. CRUD PRODUCTS (Hanya admin/operator yang boleh Create/Update/Delete)
-# =============================================================================
 @app.get("/api/productlines")
 def list_productlines(current_user: dict = Depends(get_current_user)):
-    """Ambil daftar lini produk untuk keperluan filter & dropdown form."""
     with get_db_connection() as conn:
         cursor = conn.cursor()
         cursor.execute("SELECT productLine FROM productlines ORDER BY productLine ASC")
@@ -166,7 +154,6 @@ def list_products(
     productLine: Optional[str] = Query(None, max_length=50),
     current_user: dict = Depends(get_current_user),
 ):
-    """Daftar produk berpaginasi dengan opsi pencarian kode/nama dan filter kategori."""
     conditions = []
     params: list = []
 
@@ -214,7 +201,6 @@ def create_product(
     payload: ProductCreate,
     current_user: dict = Depends(require_roles("admin", "operator")),
 ):
-    """Tambah produk baru (khusus role admin dan operator)."""
     with get_db_connection() as conn:
         cursor = conn.cursor()
         try:
@@ -261,7 +247,6 @@ def update_product(
     payload: ProductUpdate,
     current_user: dict = Depends(require_roles("admin", "operator")),
 ):
-    """Perbarui data produk (otomatis memicu trigger audit_logs)."""
     updates = payload.model_dump(exclude_unset=True)
     if not updates:
         raise HTTPException(status_code=400, detail="Tidak ada field yang diperbarui.")
@@ -298,7 +283,6 @@ def delete_product(
     productCode: str,
     current_user: dict = Depends(require_roles("admin", "operator")),
 ):
-    """Hapus produk dari katalog (ditolak bila sudah direferensikan di orderdetails)."""
     with get_db_connection() as conn:
         cursor = conn.cursor()
         try:
@@ -321,9 +305,6 @@ def delete_product(
     return {"message": "Produk berhasil dihapus.", "productCode": productCode}
 
 
-# =============================================================================
-# 3. CRUD CUSTOMERS (View publik untuk manager + AES_ENCRYPT pada phone)
-# =============================================================================
 @app.get("/api/customers")
 def list_customers(
     page: int = Query(1, ge=1),
@@ -331,7 +312,6 @@ def list_customers(
     search: Optional[str] = Query(None, max_length=50),
     current_user: dict = Depends(get_current_user),
 ):
-    """Daftar pelanggan berpaginasi; role manager otomatis membaca v_customers_public."""
     conditions = []
     params: list = []
 
@@ -348,7 +328,7 @@ def list_customers(
         cursor = conn.cursor(dictionary=True)
 
         if is_manager:
-            # Role manager hanya membaca View publik agar kolom sensitif tetap tersembunyi
+            # Role manager membaca view publik agar kolom sensitif tetap tersembunyi.
             cursor.execute(f"SELECT COUNT(*) AS total FROM v_customers_public {where_sql}", tuple(params))
             total = cursor.fetchone()["total"]
             cursor.execute(
@@ -399,7 +379,7 @@ def create_customer(
     payload: CustomerCreate,
     current_user: dict = Depends(require_roles("admin", "operator")),
 ):
-    """Tambah pelanggan baru dan otomatis enkripsi phone ke phone_encrypted memakai AES."""
+    # Enkripsi nomor telepon ke kolom phone_encrypted dengan AES_ENCRYPT.
     with get_db_connection() as conn:
         cursor = conn.cursor()
         try:
@@ -465,7 +445,6 @@ def update_customer(
     payload: CustomerUpdate,
     current_user: dict = Depends(require_roles("admin", "operator")),
 ):
-    """Perbarui data pelanggan; jika phone diubah, otomatis perbarui phone_encrypted."""
     updates = payload.model_dump(exclude_unset=True)
     if not updates:
         raise HTTPException(status_code=400, detail="Tidak ada field yang diperbarui.")
@@ -476,6 +455,7 @@ def update_customer(
         set_clauses.append(f"{col} = %s")
         values.append(val)
         if col == "phone" and val is not None:
+            # Perbarui ciphertext AES setiap kali kolom phone berubah.
             set_clauses.append("phone_encrypted = AES_ENCRYPT(%s, %s)")
             values.extend([val, AES_SECRET_KEY])
 
@@ -510,7 +490,6 @@ def delete_customer(
     customerNumber: int,
     current_user: dict = Depends(require_roles("admin", "operator")),
 ):
-    """Hapus pelanggan (ditolak jika sudah memiliki histori orders/payments)."""
     with get_db_connection() as conn:
         cursor = conn.cursor()
         try:
@@ -533,9 +512,6 @@ def delete_customer(
     return {"message": "Pelanggan berhasil dihapus.", "customerNumber": customerNumber}
 
 
-# =============================================================================
-# 4. PENCARIAN & FILTER BERPAGINASI PADA TABEL BESAR ORDERDETAILS (>1 JUTA BARIS)
-# =============================================================================
 @app.get("/api/orderdetails")
 def search_orderdetails(
     orderNumber: Optional[int] = Query(None, ge=1),
@@ -546,7 +522,6 @@ def search_orderdetails(
     page_size: int = Query(20, ge=1, le=100),
     current_user: dict = Depends(get_current_user),
 ):
-    """Cari orderdetails (>1 juta baris) dengan filter opsional & paginasi LIMIT/OFFSET."""
     if min_price is not None and max_price is not None and min_price > max_price:
         raise HTTPException(status_code=400, detail="min_price tidak boleh lebih besar dari max_price.")
 
@@ -599,16 +574,12 @@ def search_orderdetails(
     }
 
 
-# =============================================================================
-# 5. TRANSAKSI MULTI-TABEL ACID (CHECKOUT DENGAN SELECT ... FOR UPDATE)
-# =============================================================================
 @app.post("/api/orders/checkout", status_code=status.HTTP_201_CREATED)
 def checkout_order(
     payload: CheckoutRequest,
     current_user: dict = Depends(require_roles("admin", "operator")),
 ):
-    """Checkout ACID multi-tabel: kunci stok FOR UPDATE, cek stok, kurangi stok, buat order & orderdetails."""
-    # Gabungkan item dengan productCode sama dan urutkan kode untuk mencegah deadlock
+    # Gabungkan item duplikat dan urutkan productCode untuk mencegah deadlock antar transaksi.
     merged_qty: dict[str, int] = {}
     for item in payload.items or []:
         merged_qty[item.productCode] = merged_qty.get(item.productCode, 0) + item.quantityOrdered
@@ -617,584 +588,111 @@ def checkout_order(
     with get_db_connection(autocommit=False) as conn:
         cursor = conn.cursor(dictionary=True)
         try:
-                for attempt in range(5):
-                    try:
-                        cursor.execute("START TRANSACTION")
+            for attempt in range(5):
+                try:
+                    cursor.execute("START TRANSACTION")
 
-                        # Pastikan pelanggan valid sebelum memproses transaksi
-                        cursor.execute(
-                            "SELECT customerNumber FROM customers WHERE customerNumber = %s",
-                            (payload.customerNumber,),
+                    cursor.execute(
+                        "SELECT customerNumber FROM customers WHERE customerNumber = %s",
+                        (payload.customerNumber,),
+                    )
+                    if not cursor.fetchone():
+                        conn.rollback()
+                        raise HTTPException(
+                            status_code=status.HTTP_404_NOT_FOUND,
+                            detail=f"Pelanggan {payload.customerNumber} tidak ditemukan.",
                         )
-                        if not cursor.fetchone():
+
+                    locked_items = []
+                    # Kunci baris produk secara eksklusif (SELECT ... FOR UPDATE) sebelum cek dan kurangi stok.
+                    for prod_code, qty_ordered in sorted_items:
+                        cursor.execute(
+                            "SELECT quantityInStock, MSRP FROM products WHERE productCode = %s FOR UPDATE",
+                            (prod_code,),
+                        )
+                        prod = cursor.fetchone()
+                        if not prod:
                             conn.rollback()
                             raise HTTPException(
                                 status_code=status.HTTP_404_NOT_FOUND,
-                                detail=f"Pelanggan {payload.customerNumber} tidak ditemukan.",
+                                detail=f"Produk '{prod_code}' tidak ditemukan.",
                             )
 
-                        locked_items = []
-                        # 1) Kunci baris produk secara eksklusif (SELECT ... FOR UPDATE)
-                        for prod_code, qty_ordered in sorted_items:
-                            cursor.execute(
-                                "SELECT quantityInStock, MSRP FROM products WHERE productCode = %s FOR UPDATE",
-                                (prod_code,),
-                            )
-                            prod = cursor.fetchone()
-                            if not prod:
-                                conn.rollback()
-                                raise HTTPException(
-                                    status_code=status.HTTP_404_NOT_FOUND,
-                                    detail=f"Produk '{prod_code}' tidak ditemukan.",
-                                )
+                        current_stock = int(prod["quantityInStock"])
+                        unit_price = float(prod["MSRP"])
 
-                            current_stock = int(prod["quantityInStock"])
-                            unit_price = float(prod["MSRP"])
-
-                            # 2) Validasi stok -> ROLLBACK dan HTTP 400 jika tidak mencukupi
-                            if current_stock < qty_ordered:
-                                conn.rollback()
-                                raise HTTPException(
-                                    status_code=status.HTTP_400_BAD_REQUEST,
-                                    detail=(
-                                        f"Stok produk '{prod_code}' tidak mencukupi "
-                                        f"(tersedia: {current_stock}, diminta: {qty_ordered}). Transaksi dibatalkan."
-                                    ),
-                                )
-
-                            locked_items.append((prod_code, qty_ordered, unit_price, current_stock - qty_ordered))
-
-                        # 3) Kurangi stok produk, lalu INSERT ke orders dan orderdetails
-                        for prod_code, qty_ordered, _unit_price, _remaining in locked_items:
-                            cursor.execute(
-                                "UPDATE products SET quantityInStock = quantityInStock - %s WHERE productCode = %s",
-                                (qty_ordered, prod_code),
+                        if current_stock < qty_ordered:
+                            conn.rollback()
+                            raise HTTPException(
+                                status_code=status.HTTP_400_BAD_REQUEST,
+                                detail=(
+                                    f"Stok produk '{prod_code}' tidak mencukupi "
+                                    f"(tersedia: {current_stock}, diminta: {qty_ordered}). Transaksi dibatalkan."
+                                ),
                             )
 
-                        cursor.execute("SELECT COALESCE(MAX(orderNumber), 10425) + 1 AS next_order_no FROM orders")
-                        order_number = int(cursor.fetchone()["next_order_no"])
+                        locked_items.append((prod_code, qty_ordered, unit_price, current_stock - qty_ordered))
+
+                    for prod_code, qty_ordered, _unit_price, _remaining in locked_items:
                         cursor.execute(
-                            """
-                            INSERT INTO orders (orderNumber, orderDate, requiredDate, shippedDate, status, comments, customerNumber)
-                            VALUES (%s, CURDATE(), DATE_ADD(CURDATE(), INTERVAL 7 DAY), NULL, 'In Process', %s, %s)
-                            """
-                            ,
-                            (order_number, payload.comments or f"Checkout oleh {current_user['username']}", payload.customerNumber),
+                            "UPDATE products SET quantityInStock = quantityInStock - %s WHERE productCode = %s",
+                            (qty_ordered, prod_code),
                         )
 
-                        total_amount = 0.0
-                        detail_summary = []
-                        for line_no, (prod_code, qty_ordered, unit_price, remaining_stock) in enumerate(locked_items, start=1):
-                            cursor.execute(
-                                """
-                                INSERT INTO orderdetails (orderNumber, productCode, quantityOrdered, priceEach, orderLineNumber)
-                                VALUES (%s, %s, %s, %s, %s)
-                                """,
-                                (order_number, prod_code, qty_ordered, unit_price, line_no),
-                            )
-                            subtotal = round(qty_ordered * unit_price, 2)
-                            total_amount = round(total_amount + subtotal, 2)
-                            detail_summary.append({
-                                "orderLineNumber": line_no,
-                                "productCode": prod_code,
-                                "quantityOrdered": qty_ordered,
-                                "priceEach": unit_price,
-                                "subtotal": subtotal,
-                                "remainingStock": remaining_stock,
-                            })
+                    cursor.execute("SELECT COALESCE(MAX(orderNumber), 10425) + 1 AS next_order_no FROM orders")
+                    order_number = int(cursor.fetchone()["next_order_no"])
+                    cursor.execute(
+                        """
+                        INSERT INTO orders (orderNumber, orderDate, requiredDate, shippedDate, status, comments, customerNumber)
+                        VALUES (%s, CURDATE(), DATE_ADD(CURDATE(), INTERVAL 7 DAY), NULL, 'In Process', %s, %s)
+                        """,
+                        (order_number, payload.comments or f"Checkout oleh {current_user['username']}", payload.customerNumber),
+                    )
 
-                        conn.commit()
-                        break
-                    except HTTPException:
-                        raise
-                    except mysql.connector.Error as err:
-                        conn.rollback()
-                        if getattr(err, "errno", None) in (1062, 1213, 1205) and attempt < 4:
-                            import time
-                            time.sleep(0.02 * (attempt + 1))
-                            continue
-                        raise HTTPException(status_code=500, detail=f"Transaksi gagal dan di-rollback: {err.msg}") from err
+                    total_amount = 0.0
+                    detail_summary = []
+                    for line_no, (prod_code, qty_ordered, unit_price, remaining_stock) in enumerate(locked_items, start=1):
+                        cursor.execute(
+                            """
+                            INSERT INTO orderdetails (orderNumber, productCode, quantityOrdered, priceEach, orderLineNumber)
+                            VALUES (%s, %s, %s, %s, %s)
+                            """,
+                            (order_number, prod_code, qty_ordered, unit_price, line_no),
+                        )
+                        subtotal = round(qty_ordered * unit_price, 2)
+                        total_amount = round(total_amount + subtotal, 2)
+                        detail_summary.append({
+                            "orderLineNumber": line_no,
+                            "productCode": prod_code,
+                            "quantityOrdered": qty_ordered,
+                            "priceEach": unit_price,
+                            "subtotal": subtotal,
+                            "remainingStock": remaining_stock,
+                        })
+
+                    conn.commit()
+                    break
+                except HTTPException:
+                    raise
+                except mysql.connector.Error as err:
+                    conn.rollback()
+                    # Retry singkat bila terjadi bentrok PK orderNumber (1062), deadlock (1213), atau lock wait (1205).
+                    if getattr(err, "errno", None) in (1062, 1213, 1205) and attempt < 4:
+                        time.sleep(0.02 * (attempt + 1))
+                        continue
+                    raise HTTPException(status_code=500, detail=f"Transaksi gagal dan di-rollback: {err.msg}") from err
         finally:
             cursor.close()
 
     return {"message": "Produk berhasil ditambahkan.", "productCode": payload.productCode}
 
 
-@app.put("/api/products/{productCode}")
-def update_product(
-    productCode: str,
-    payload: ProductUpdate,
-    current_user: dict = Depends(require_roles("admin", "operator")),
-):
-    """Perbarui data produk (otomatis memicu trigger audit_logs)."""
-    updates = payload.model_dump(exclude_unset=True)
-    if not updates:
-        raise HTTPException(status_code=400, detail="Tidak ada field yang diperbarui.")
-
-    set_clauses = [f"{col} = %s" for col in updates.keys()]
-    values = list(updates.values()) + [productCode]
-
-    with get_db_connection() as conn:
-        cursor = conn.cursor()
-        try:
-            cursor.execute(
-                f"UPDATE products SET {', '.join(set_clauses)} WHERE productCode = %s",
-                tuple(values),
-            )
-            if cursor.rowcount == 0:
-                cursor.execute("SELECT 1 FROM products WHERE productCode = %s", (productCode,))
-                if not cursor.fetchone():
-                    raise HTTPException(
-                        status_code=404,
-                        detail=f"Produk '{productCode}' tidak ditemukan.",
-                    )
-        except mysql.connector.Error as err:
-            if err.errno == 1452:
-                raise HTTPException(status_code=400, detail="productLine tidak valid.") from err
-            raise HTTPException(status_code=400, detail=err.msg) from err
-        finally:
-            cursor.close()
-
-    return {"message": "Produk berhasil diperbarui.", "productCode": productCode}
-
-
-@app.delete("/api/products/{productCode}")
-def delete_product(
-    productCode: str,
-    current_user: dict = Depends(require_roles("admin", "operator")),
-):
-    """Hapus produk dari katalog (ditolak bila sudah direferensikan di orderdetails)."""
-    with get_db_connection() as conn:
-        cursor = conn.cursor()
-        try:
-            cursor.execute("DELETE FROM products WHERE productCode = %s", (productCode,))
-            if cursor.rowcount == 0:
-                raise HTTPException(
-                    status_code=404,
-                    detail=f"Produk '{productCode}' tidak ditemukan.",
-                )
-        except mysql.connector.Error as err:
-            if err.errno == 1451:
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail="Produk tidak dapat dihapus karena sudah tercatat pada transaksi orderdetails.",
-                ) from err
-            raise HTTPException(status_code=400, detail=err.msg) from err
-        finally:
-            cursor.close()
-
-    return {"message": "Produk berhasil dihapus.", "productCode": productCode}
-
-
-# =============================================================================
-# 3. CRUD CUSTOMERS (View publik untuk manager + AES_ENCRYPT pada phone)
-# =============================================================================
-@app.get("/api/customers")
-def list_customers(
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
-    search: Optional[str] = Query(None, max_length=50),
-    current_user: dict = Depends(get_current_user),
-):
-    """Daftar pelanggan berpaginasi; role manager otomatis membaca v_customers_public."""
-    conditions = []
-    params: list = []
-
-    if search and search.strip():
-        like = f"%{search.strip()}%"
-        conditions.append("(customerName LIKE %s OR city LIKE %s OR country LIKE %s)")
-        params.extend([like, like, like])
-
-    where_sql = f"WHERE {' AND '.join(conditions)}" if conditions else ""
-    offset = (page - 1) * page_size
-    is_manager = current_user["role"] == "manager"
-
-    with get_db_connection() as conn:
-        cursor = conn.cursor(dictionary=True)
-
-        if is_manager:
-            # Role manager hanya membaca View publik agar kolom sensitif tetap tersembunyi
-            cursor.execute(f"SELECT COUNT(*) AS total FROM v_customers_public {where_sql}", tuple(params))
-            total = cursor.fetchone()["total"]
-            cursor.execute(
-                f"""
-                SELECT customerNumber, customerName, city, country, salesRepEmployeeNumber
-                FROM v_customers_public
-                {where_sql}
-                ORDER BY customerNumber ASC
-                LIMIT %s OFFSET %s
-                """,
-                tuple(params + [page_size, offset]),
-            )
-            source = "v_customers_public"
-        else:
-            cursor.execute(f"SELECT COUNT(*) AS total FROM customers {where_sql}", tuple(params))
-            total = cursor.fetchone()["total"]
-            cursor.execute(
-                f"""
-                SELECT customerNumber, customerName, contactLastName, contactFirstName,
-                       phone, LEFT(HEX(phone_encrypted), 20) AS phoneEncryptedPreview,
-                       addressLine1, addressLine2, city, state, postalCode, country,
-                       salesRepEmployeeNumber, creditLimit
-                FROM customers
-                {where_sql}
-                ORDER BY customerNumber ASC
-                LIMIT %s OFFSET %s
-                """,
-                tuple(params + [page_size, offset]),
-            )
-            source = "customers"
-
-        items = [serialize_row(r) for r in cursor.fetchall()]
-        cursor.close()
-
-    return {
-        "source": source,
-        "masked_for_role": is_manager,
-        "items": items,
-        "page": page,
-        "page_size": page_size,
-        "total": total,
-        "total_pages": math.ceil(total / page_size) if total else 0,
-    }
-
-
-@app.post("/api/customers", status_code=status.HTTP_201_CREATED)
-def create_customer(
-    payload: CustomerCreate,
-    current_user: dict = Depends(require_roles("admin", "operator")),
-):
-    """Tambah pelanggan baru dan otomatis enkripsi phone ke phone_encrypted memakai AES."""
-    with get_db_connection() as conn:
-        cursor = conn.cursor()
-        try:
-            cust_no = payload.customerNumber
-            if cust_no is None:
-                cursor.execute("SELECT COALESCE(MAX(customerNumber), 10000) + 1 FROM customers")
-                cust_no = cursor.fetchone()[0]
-
-            cursor.execute(
-                """
-                INSERT INTO customers (
-                    customerNumber, customerName, contactLastName, contactFirstName,
-                    phone, phone_encrypted, addressLine1, addressLine2,
-                    city, state, postalCode, country, salesRepEmployeeNumber, creditLimit
-                ) VALUES (
-                    %s, %s, %s, %s,
-                    %s, AES_ENCRYPT(%s, %s), %s, %s,
-                    %s, %s, %s, %s, %s, %s
-                )
-                """,
-                (
-                    cust_no,
-                    payload.customerName,
-                    payload.contactLastName,
-                    payload.contactFirstName,
-                    payload.phone,
-                    payload.phone,
-                    AES_SECRET_KEY,
-                    payload.addressLine1,
-                    payload.addressLine2,
-                    payload.city,
-                    payload.state,
-                    payload.postalCode,
-                    payload.country,
-                    payload.salesRepEmployeeNumber,
-                    payload.creditLimit,
-                ),
-            )
-        except mysql.connector.Error as err:
-            if err.errno == 1062:
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail=f"Pelanggan dengan customerNumber {cust_no} sudah terdaftar.",
-                ) from err
-            if err.errno == 1452:
-                raise HTTPException(
-                    status_code=400,
-                    detail="salesRepEmployeeNumber tidak ditemukan pada tabel employees.",
-                ) from err
-            raise HTTPException(status_code=400, detail=err.msg) from err
-        finally:
-            cursor.close()
-
-    return {
-        "message": "Pelanggan berhasil ditambahkan dengan nomor telepon terenkripsi AES.",
-        "customerNumber": cust_no,
-    }
-
-
-@app.put("/api/customers/{customerNumber}")
-def update_customer(
-    customerNumber: int,
-    payload: CustomerUpdate,
-    current_user: dict = Depends(require_roles("admin", "operator")),
-):
-    """Perbarui data pelanggan; jika phone diubah, otomatis perbarui phone_encrypted."""
-    updates = payload.model_dump(exclude_unset=True)
-    if not updates:
-        raise HTTPException(status_code=400, detail="Tidak ada field yang diperbarui.")
-
-    set_clauses = []
-    values: list = []
-    for col, val in updates.items():
-        set_clauses.append(f"{col} = %s")
-        values.append(val)
-        if col == "phone" and val is not None:
-            set_clauses.append("phone_encrypted = AES_ENCRYPT(%s, %s)")
-            values.extend([val, AES_SECRET_KEY])
-
-    values.append(customerNumber)
-
-    with get_db_connection() as conn:
-        cursor = conn.cursor()
-        try:
-            cursor.execute(
-                f"UPDATE customers SET {', '.join(set_clauses)} WHERE customerNumber = %s",
-                tuple(values),
-            )
-            if cursor.rowcount == 0:
-                cursor.execute("SELECT 1 FROM customers WHERE customerNumber = %s", (customerNumber,))
-                if not cursor.fetchone():
-                    raise HTTPException(
-                        status_code=404,
-                        detail=f"Pelanggan {customerNumber} tidak ditemukan.",
-                    )
-        except mysql.connector.Error as err:
-            if err.errno == 1452:
-                raise HTTPException(status_code=400, detail="salesRepEmployeeNumber tidak valid.") from err
-            raise HTTPException(status_code=400, detail=err.msg) from err
-        finally:
-            cursor.close()
-
-    return {"message": "Data pelanggan berhasil diperbarui.", "customerNumber": customerNumber}
-
-
-@app.delete("/api/customers/{customerNumber}")
-def delete_customer(
-    customerNumber: int,
-    current_user: dict = Depends(require_roles("admin", "operator")),
-):
-    """Hapus pelanggan (ditolak jika sudah memiliki histori orders/payments)."""
-    with get_db_connection() as conn:
-        cursor = conn.cursor()
-        try:
-            cursor.execute("DELETE FROM customers WHERE customerNumber = %s", (customerNumber,))
-            if cursor.rowcount == 0:
-                raise HTTPException(
-                    status_code=404,
-                    detail=f"Pelanggan {customerNumber} tidak ditemukan.",
-                )
-        except mysql.connector.Error as err:
-            if err.errno == 1451:
-                raise HTTPException(
-                    status_code=status.HTTP_409_CONFLICT,
-                    detail="Pelanggan tidak dapat dihapus karena masih memiliki data orders/payments.",
-                ) from err
-            raise HTTPException(status_code=400, detail=err.msg) from err
-        finally:
-            cursor.close()
-
-    return {"message": "Pelanggan berhasil dihapus.", "customerNumber": customerNumber}
-
-
-# =============================================================================
-# 4. PENCARIAN & FILTER BERPAGINASI PADA TABEL BESAR ORDERDETAILS (>1 JUTA BARIS)
-# =============================================================================
-@app.get("/api/orderdetails")
-def search_orderdetails(
-    orderNumber: Optional[int] = Query(None, ge=1),
-    productCode: Optional[str] = Query(None, max_length=15),
-    min_price: Optional[float] = Query(None, ge=0),
-    max_price: Optional[float] = Query(None, ge=0),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
-    current_user: dict = Depends(get_current_user),
-):
-    """Cari orderdetails (>1 juta baris) dengan filter opsional & paginasi LIMIT/OFFSET."""
-    if min_price is not None and max_price is not None and min_price > max_price:
-        raise HTTPException(status_code=400, detail="min_price tidak boleh lebih besar dari max_price.")
-
-    conditions = []
-    params: list = []
-
-    if orderNumber is not None:
-        conditions.append("orderNumber = %s")
-        params.append(orderNumber)
-    if productCode and productCode.strip():
-        conditions.append("productCode = %s")
-        params.append(productCode.strip())
-    if min_price is not None:
-        conditions.append("priceEach >= %s")
-        params.append(min_price)
-    if max_price is not None:
-        conditions.append("priceEach <= %s")
-        params.append(max_price)
-
-    where_sql = f"WHERE {' AND '.join(conditions)}" if conditions else ""
-    offset = (page - 1) * page_size
-
-    t0 = time.perf_counter()
-    with get_db_connection() as conn:
-        cursor = conn.cursor(dictionary=True)
-        cursor.execute(f"SELECT COUNT(*) AS total FROM orderdetails {where_sql}", tuple(params))
-        total = cursor.fetchone()["total"]
-
-        cursor.execute(
-            f"""
-            SELECT orderNumber, productCode, quantityOrdered, priceEach, orderLineNumber
-            FROM orderdetails
-            {where_sql}
-            ORDER BY orderNumber ASC, productCode ASC
-            LIMIT %s OFFSET %s
-            """,
-            tuple(params + [page_size, offset]),
-        )
-        items = [serialize_row(r) for r in cursor.fetchall()]
-        cursor.close()
-
-    elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-    return {
-        "items": items,
-        "page": page,
-        "page_size": page_size,
-        "total": total,
-        "total_pages": math.ceil(total / page_size) if total else 0,
-        "query_time_ms": elapsed_ms,
-    }
-
-
-# =============================================================================
-# 5. TRANSAKSI MULTI-TABEL ACID (CHECKOUT DENGAN SELECT ... FOR UPDATE)
-# =============================================================================
-@app.post("/api/orders/checkout", status_code=status.HTTP_201_CREATED)
-def checkout_order(
-    payload: CheckoutRequest,
-    current_user: dict = Depends(require_roles("admin", "operator")),
-):
-    """Checkout ACID multi-tabel: kunci stok FOR UPDATE, cek stok, kurangi stok, buat order & orderdetails."""
-    # Gabungkan item dengan productCode sama dan urutkan kode untuk mencegah deadlock
-    merged_qty: dict[str, int] = {}
-    for item in payload.items or []:
-        merged_qty[item.productCode] = merged_qty.get(item.productCode, 0) + item.quantityOrdered
-    sorted_items = sorted(merged_qty.items(), key=lambda x: x[0])
-
-    with get_db_connection(autocommit=False) as conn:
-        cursor = conn.cursor(dictionary=True)
-        try:
-                for attempt in range(5):
-                        cursor.execute("START TRANSACTION")
-
-                        # Pastikan pelanggan valid sebelum memproses transaksi
-                        cursor.execute(
-                            "SELECT customerNumber FROM customers WHERE customerNumber = %s",
-                            (payload.customerNumber,),
-                        )
-                        if not cursor.fetchone():
-                            conn.rollback()
-                            raise HTTPException(
-                                status_code=status.HTTP_404_NOT_FOUND,
-                                detail=f"Pelanggan {payload.customerNumber} tidak ditemukan.",
-                            )
-
-                        locked_items = []
-                        # 1) Kunci baris produk secara eksklusif (SELECT ... FOR UPDATE)
-                        for prod_code, qty_ordered in sorted_items:
-                            cursor.execute(
-                                "SELECT quantityInStock, MSRP FROM products WHERE productCode = %s FOR UPDATE",
-                                (prod_code,),
-                            )
-                            prod = cursor.fetchone()
-                            if not prod:
-                                conn.rollback()
-                                raise HTTPException(
-                                    status_code=status.HTTP_404_NOT_FOUND,
-                                    detail=f"Produk '{prod_code}' tidak ditemukan.",
-                                )
-
-                            current_stock = int(prod["quantityInStock"])
-                            unit_price = float(prod["MSRP"])
-
-                            # 2) Validasi stok -> ROLLBACK dan HTTP 400 jika tidak mencukupi
-                            if current_stock < qty_ordered:
-                                conn.rollback()
-                                raise HTTPException(
-                                    status_code=status.HTTP_400_BAD_REQUEST,
-                                    detail=(
-                                        f"Stok produk '{prod_code}' tidak mencukupi "
-                                        f"(tersedia: {current_stock}, diminta: {qty_ordered}). Transaksi dibatalkan."
-                                    ),
-                                )
-
-                            locked_items.append((prod_code, qty_ordered, unit_price, current_stock - qty_ordered))
-
-                        # 3) Kurangi stok produk, lalu INSERT ke orders dan orderdetails
-                        for prod_code, qty_ordered, _unit_price, _remaining in locked_items:
-                            cursor.execute(
-                                "UPDATE products SET quantityInStock = quantityInStock - %s WHERE productCode = %s",
-                                (qty_ordered, prod_code),
-                            )
-
-                        cursor.execute("SELECT COALESCE(MAX(orderNumber), 10425) + 1 AS next_order_no FROM orders")
-                        order_number = int(cursor.fetchone()["next_order_no"])
-                        cursor.execute(
-                            """
-                            INSERT INTO orders (orderNumber, orderDate, requiredDate, shippedDate, status, comments, customerNumber)
-                            VALUES (%s, CURDATE(), DATE_ADD(CURDATE(), INTERVAL 7 DAY), NULL, 'In Process', %s, %s)
-                            """
-                            ,
-                            (order_number, payload.comments or f"Checkout oleh {current_user['username']}", payload.customerNumber),
-                        )
-
-                        total_amount = 0.0
-                        detail_summary = []
-                        for line_no, (prod_code, qty_ordered, unit_price, remaining_stock) in enumerate(locked_items, start=1):
-                            cursor.execute(
-                                """
-                                INSERT INTO orderdetails (orderNumber, productCode, quantityOrdered, priceEach, orderLineNumber)
-                                VALUES (%s, %s, %s, %s, %s)
-                                """,
-                                (order_number, prod_code, qty_ordered, unit_price, line_no),
-                            )
-                            subtotal = round(qty_ordered * unit_price, 2)
-                            total_amount = round(total_amount + subtotal, 2)
-                            detail_summary.append({
-                                "orderLineNumber": line_no,
-                                "productCode": prod_code,
-                                "quantityOrdered": qty_ordered,
-                                "priceEach": unit_price,
-                                "subtotal": subtotal,
-                                "remainingStock": remaining_stock,
-                            })
-
-                            conn.commit()
-        except HTTPException:
-            raise
-        except mysql.connector.Error as err:
-            conn.rollback()
-            raise HTTPException(status_code=500, detail=f"Transaksi gagal dan di-rollback: {err.msg}") from err
-        finally:
-            cursor.close()
-
-    return {
-        "message": "Checkout berhasil (COMMIT transaksi ACID).",
-        "orderNumber": order_number,
-        "customerNumber": payload.customerNumber,
-        "status": "In Process",
-        "totalAmount": total_amount,
-        "items": detail_summary,
-    }
-
-
-# =============================================================================
-# 6. LAPORAN / AGREGASI (PENJUALAN BULANAN & TOP PRODUK TERLARIS)
-# =============================================================================
 @app.get("/api/reports/monthly-sales")
 def report_monthly_sales(
     year: int = Query(2025, ge=2020, le=2030),
     current_user: dict = Depends(get_current_user),
 ):
-    """Agregasi total transaksi & omzet bulanan menggunakan range filter ramah indeks."""
+    # Pakai range >= dan < agar indeks pada orderDate tetap dimanfaatkan MySQL.
     start_date = f"{year}-01-01"
     end_date = f"{year + 1}-01-01"
 
@@ -1232,7 +730,6 @@ def report_top_products(
     limit: int = Query(10, ge=1, le=50),
     current_user: dict = Depends(get_current_user),
 ):
-    """Agregasi Top N produk terlaris berdasarkan total kuantitas terjual dan omzet."""
     t0 = time.perf_counter()
     with get_db_connection() as conn:
         cursor = conn.cursor(dictionary=True)
@@ -1264,15 +761,12 @@ def report_top_products(
     }
 
 
-# =============================================================================
-# 7. DEMO KEAMANAN (SQL INJECTION RENTAN VS AMAN + AUDIT LOGS)
-# =============================================================================
 @app.get("/api/security/sqli-vulnerable")
 def demo_sqli_vulnerable(
     customerName: str = Query(..., min_length=1, max_length=200),
     current_user: dict = Depends(get_current_user),
 ):
-    """[DEMO LOKAL] Versi RENTAN memakai string concatenation langsung (jangan dipakai di produksi)."""
+    # Sengaja memakai string concatenation untuk demo edukatif SQL Injection lokal.
     raw_query = (
         "SELECT customerNumber, customerName, city, country "
         f"FROM customers WHERE customerName = '{customerName}' LIMIT 25"
@@ -1304,7 +798,7 @@ def demo_sqli_safe(
     customerName: str = Query(..., min_length=1, max_length=100),
     current_user: dict = Depends(get_current_user),
 ):
-    """Versi AMAN memakai prepared statement (%s) dan validasi input."""
+    # Menggunakan prepared statement (%s) agar input tidak mengubah struktur query.
     safe_sql = (
         "SELECT customerNumber, customerName, city, country "
         "FROM customers WHERE customerName = %s LIMIT 25"
@@ -1328,7 +822,6 @@ def demo_sqli_safe(
 def get_audit_logs(
     current_user: dict = Depends(require_roles("admin", "manager")),
 ):
-    """Menampilkan 20 catatan audit terbaru dari tabel audit_logs."""
     with get_db_connection() as conn:
         cursor = conn.cursor(dictionary=True)
         cursor.execute(
@@ -1345,16 +838,12 @@ def get_audit_logs(
     return {"count": len(rows), "items": rows}
 
 
-# =============================================================================
-# 8. RIWAYAT PEMBELIAN CUSTOMER (READ-ONLY UNTUK PORTAL PEMBELIAN CUSTOMER)
-# =============================================================================
 @app.get("/api/customers/{customer_number}/orders")
 def get_customer_orders(
     customer_number: int,
     limit: int = Query(50, ge=1, le=50),
     current_user: dict = Depends(get_current_user),
 ):
-    """Ambil daftar riwayat pesanan terbaru milik customer tertentu (orders JOIN orderdetails & products)."""
     with get_db_connection() as conn:
         cursor = conn.cursor(dictionary=True)
         try:

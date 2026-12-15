@@ -11,7 +11,6 @@ import mysql.connector
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 ENV_PATH = PROJECT_ROOT / ".env"
 
-# Kredensial user uji RBAC sesuai database/security.sql
 TEST_USERS = {
     "user_admin": "AdminSBD_2026!",
     "user_operator": "OperatorSBD_2026!",
@@ -20,7 +19,6 @@ TEST_USERS = {
 
 
 def connect_mysql(host: str, port: int, db: str, user: str, password: str):
-    """Buat koneksi MySQL baru."""
     return mysql.connector.connect(
         host=host,
         port=port,
@@ -38,7 +36,6 @@ def run_check(
     params: tuple | None = None,
     expect_allow: bool = True,
 ) -> bool:
-    """Jalankan satu uji akses dan verifikasi apakah diizinkan atau ditolak sesuai ekspektasi."""
     cursor = conn.cursor()
     try:
         cursor.execute(sql, params or ())
@@ -67,7 +64,6 @@ def run_check(
 
 
 def main() -> None:
-    """Jalankan seluruh skenario pengujian keamanan database Tahap 6A."""
     load_dotenv(ENV_PATH)
 
     db_host = os.environ.get("DB_HOST", "localhost")
@@ -99,9 +95,6 @@ def main() -> None:
         sample_order_no = cur.fetchone()[0]
         cur.close()
 
-        # ---------------------------------------------------------------------
-        # 1. Uji Dua Arah: user_admin (role_admin + WITH GRANT OPTION pada products)
-        # ---------------------------------------------------------------------
         print("\n[1] Pengujian Role: user_admin (role_admin)")
         admin_conn = connect_mysql(db_host, db_port, db_name, "user_admin", TEST_USERS["user_admin"])
         try:
@@ -123,7 +116,6 @@ def main() -> None:
                 "GRANT SELECT ON classicmodels_sbd.products TO 'user_manager'@'localhost'",
                 expect_allow=True,
             ))
-            # Cabut kembali grant uji agar hak kembali bersih
             run_check(
                 admin_conn,
                 "REVOKE ulang grant uji SELECT ON products dari user_manager",
@@ -145,9 +137,6 @@ def main() -> None:
         finally:
             admin_conn.close()
 
-        # ---------------------------------------------------------------------
-        # 2. Uji Dua Arah: user_operator (role_operator)
-        # ---------------------------------------------------------------------
         print("\n[2] Pengujian Role: user_operator (role_operator)")
         op_conn = connect_mysql(db_host, db_port, db_name, "user_operator", TEST_USERS["user_operator"])
         try:
@@ -193,9 +182,6 @@ def main() -> None:
         finally:
             op_conn.close()
 
-        # ---------------------------------------------------------------------
-        # 3. Uji Dua Arah: user_manager (role_manager - kolom sensitif vs View)
-        # ---------------------------------------------------------------------
         print("\n[3] Pengujian Role: user_manager (role_manager - Column-Level & View)")
         mgr_conn = connect_mysql(db_host, db_port, db_name, "user_manager", TEST_USERS["user_manager"])
         try:
@@ -234,9 +220,6 @@ def main() -> None:
         finally:
             mgr_conn.close()
 
-        # ---------------------------------------------------------------------
-        # 4. Uji Dua Arah: app_backend (Prinsip Least Privilege)
-        # ---------------------------------------------------------------------
         print(f"\n[4] Pengujian Akun Aplikasi Least Privilege: {app_user}")
         app_conn = connect_mysql(db_host, db_port, db_name, app_user, app_pass)
         try:
@@ -267,9 +250,6 @@ def main() -> None:
         finally:
             app_conn.close()
 
-        # ---------------------------------------------------------------------
-        # 5. Skenario REVOKE Lengkap (Sebelum -> REVOKE -> Sesudah -> Restore)
-        # ---------------------------------------------------------------------
         print("\n[5] Skenario REVOKE Lengkap (UPDATE creditLimit pada role_manager)")
 
         print("  Langkah A - Uji akses SEBELUM REVOKE (sebagai user_manager):")
@@ -316,9 +296,6 @@ def main() -> None:
         print(f"  [INFO]     Hak dipulihkan: {restore_sql};")
         cur.close()
 
-        # ---------------------------------------------------------------------
-        # 6. Pembuktian Trigger Audit (trg_products_after_update -> audit_logs)
-        # ---------------------------------------------------------------------
         print("\n[6] Pembuktian Trigger Audit (UPDATE kecil pada products -> audit_logs)")
         cur = root_conn.cursor()
         cur.execute("SELECT IFNULL(MAX(log_id), 0) FROM audit_logs")
