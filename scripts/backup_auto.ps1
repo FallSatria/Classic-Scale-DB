@@ -88,12 +88,10 @@ $mysqldumpExe = Find-MySqlDump
 $timestamp = Get-Date -Format "yyyyMMdd_HHmmss"
 $backupFile = Join-Path $BackupDir ("{0}_full_{1}.sql" -f $DbName, $timestamp)
 
-Write-Host "========================================================================"
-Write-Host "[BACKUP AUTO] Mulai Full Backup database '$DbName'"
+Write-Host "Mulai full backup database '$DbName'"
 Write-Host "  Waktu       : $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
 Write-Host "  mysqldump   : $mysqldumpExe"
 Write-Host "  Target file : $backupFile"
-Write-Host "========================================================================"
 
 $dumpArgs = @(
     "--host=$DbHost",

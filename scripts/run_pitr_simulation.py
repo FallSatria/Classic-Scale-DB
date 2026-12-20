@@ -1,5 +1,3 @@
-"""Simulasi full backup, bencana DELETE tanpa WHERE, dan PITR pada classicmodels_sbd."""
-
 from datetime import date, datetime
 from pathlib import Path
 import glob
@@ -288,7 +286,6 @@ def verify_binlog_slice_content(
     stop_pos: int,
     db_name: str,
 ) -> tuple[int, int]:
-    # Pastikan potongan binlog PITR berisi 5 INSERT baru dan 0 DELETE payments.
     cmd = [
         str(bins["mysqlbinlog.exe"]),
         "--base64-output=decode-rows",
@@ -309,9 +306,8 @@ def verify_binlog_slice_content(
 
 
 def print_metrics_table(title: str, metrics: dict[str, dict]) -> None:
-    print(f"\n[{title}]")
+    print(f"\n  {title}:")
     print(f"  {'Tabel':<16} {'COUNT(*)':>14} {'CHECKSUM TABLE':>18}")
-    print("  " + "-" * 50)
     for tbl in TARGET_TABLES:
         m = metrics[tbl]
         print(f"  {tbl:<16} {m['count']:>14,} {str(m['checksum']):>18}")
@@ -321,38 +317,34 @@ def main() -> None:
     cfg = load_db_config()
     BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
 
-    print("=" * 84)
-    print("TAHAP 5: BACKUP, SIMULASI BENCANA, DAN POINT-IN-TIME RECOVERY (PITR)")
-    print("=" * 84)
+    print("Simulasi full backup, penghapusan tabel payments, dan pemulihan PITR")
 
     conn = open_connection(cfg)
     try:
         bins = detect_mysql_binaries(conn)
         binlog_init = get_binlog_info(conn)
 
-        print("\n[1] DETEKSI ENVIRONMENT & BINARY LOG")
-        print(f"  mysqldump   : {bins['mysqldump.exe']}")
-        print(f"  mysql       : {bins['mysql.exe']}")
-        print(f"  mysqlbinlog : {bins['mysqlbinlog.exe']}")
+        print("\nDeteksi binary MySQL dan binary log aktif:")
+        print(f"  mysqldump        : {bins['mysqldump.exe']}")
+        print(f"  mysql            : {bins['mysql.exe']}")
+        print(f"  mysqlbinlog      : {bins['mysqlbinlog.exe']}")
         print(f"  log_bin_basename : {binlog_init['log_bin_basename']}")
         print(f"  Binlog aktif     : {binlog_init['file']} (posisi {binlog_init['position']})")
         print(f"  Format / GTID    : {binlog_init['binlog_format']} / gtid_mode={binlog_init['gtid_mode']}")
         print(f"  Folder backup    : {BACKUPS_DIR}")
 
-        # Bersihkan sisa data PITR_NEW_% bila skrip dijalankan ulang sebelum Full Backup.
+        # Bersihkan sisa data PITR_NEW_% bila skrip dijalankan ulang sebelum full backup.
         cur = conn.cursor()
         cur.execute("DELETE FROM payments WHERE checkNumber LIKE 'PITR_NEW_%'")
         cleaned = cur.rowcount
         conn.commit()
         cur.close()
         if cleaned > 0:
-            print(f"  [Info] Membersihkan {cleaned} baris PITR_NEW_% sisa simulasi sebelumnya sebelum Full Backup.")
+            print(f"  Membersihkan {cleaned} baris PITR_NEW_% sisa simulasi sebelumnya.")
     finally:
         conn.close()
 
-    print("\n" + "-" * 84)
-    print("[2a] FULL BACKUP (mysqldump --single-transaction --routines --triggers --source-data=2)")
-    print("-" * 84)
+    print("\nFull backup (mysqldump --single-transaction --routines --triggers --source-data=2):")
 
     dump_cmd = [
         str(bins["mysqldump.exe"]),
@@ -366,12 +358,11 @@ def main() -> None:
         "--default-character-set=utf8mb4",
     ]
     if binlog_init["gtid_mode"] == "ON":
-        # Hindari error GTID_PURGED overlap saat restore di server yang sama
+        # Hindari error GTID_PURGED overlap saat restore di server yang sama.
         dump_cmd.append("--set-gtid-purged=OFF")
     dump_cmd.append(cfg["database"])
 
-    print("  Perintah:")
-    print(f"    {' '.join(dump_cmd)} > \"{FULL_BACKUP_PATH}\"")
+    print(f"  Perintah         : {' '.join(dump_cmd)} > \"{FULL_BACKUP_PATH}\"")
 
     t_dump_start = time.perf_counter()
     with FULL_BACKUP_PATH.open("wb") as dump_out:
@@ -394,9 +385,7 @@ def main() -> None:
     print(f"  Lama proses      : {dump_elapsed:.2f} detik")
     print(f"  Header binlog    : SOURCE_LOG_FILE='{start_binlog_file}', SOURCE_LOG_POS={start_binlog_pos}")
 
-    print("\n" + "-" * 84)
-    print("[2b] TRANSAKSI BARU PASCA FULL BACKUP (5 BARIS PITR_NEW_001..005)")
-    print("-" * 84)
+    print("\nTransaksi baru pasca full backup (5 baris PITR_NEW_001..005):")
 
     conn = open_connection(cfg)
     try:
@@ -419,13 +408,11 @@ def main() -> None:
         print(f"  Waktu INSERT     : {ts_before_insert} s/d {ts_after_insert}")
         print("  Baris disisipkan : PITR_NEW_001, PITR_NEW_002, PITR_NEW_003, PITR_NEW_004, PITR_NEW_005")
         print(f"  Binlog saat ini  : {binlog_after_insert['file']} (posisi {binlog_after_insert['position']})")
-        print_metrics_table("SNAPSHOT SEBELUM BENCANA", metrics_before)
+        print_metrics_table("Snapshot sebelum bencana", metrics_before)
     finally:
         conn.close()
 
-    print("\n" + "-" * 84)
-    print("[2c] SIMULASI BENCANA: DELETE FROM payments (TANPA WHERE)")
-    print("-" * 84)
+    print("\nSimulasi bencana: DELETE FROM payments (tanpa WHERE):")
 
     conn = open_connection(cfg)
     try:
@@ -444,7 +431,7 @@ def main() -> None:
         print(f"  Waktu bencana    : {disaster_time}")
         print("  Perintah bencana : DELETE FROM payments;")
         print(f"  Baris terhapus   : {deleted_rows:,}")
-        print(f"  COUNT payments   : {payments_after_disaster} (seluruh data payments hilang)")
+        print(f"  COUNT payments   : {payments_after_disaster}")
         print(f"  Binlog pasca DEL : {binlog_after_disaster['file']} (posisi {binlog_after_disaster['position']})")
 
         if payments_after_disaster != 0:
@@ -478,9 +465,7 @@ def main() -> None:
     finally:
         conn.close()
 
-    print("\n" + "-" * 84)
-    print("[2d] RECOVERY FULL BACKUP + REPLAY BINLOG PITR (PENGUKURAN RTO AKTUAL)")
-    print("-" * 84)
+    print("\nPemulihan full backup dan replay binary log (pengukuran RTO aktual):")
 
     t_rto_start = time.perf_counter()
 
@@ -492,8 +477,8 @@ def main() -> None:
         "--default-character-set=utf8mb4",
         cfg["database"],
     ]
-    print("  1) Restore Full Backup:")
-    print(f"     {' '.join(restore_cmd)} < \"{FULL_BACKUP_PATH}\"")
+    print("  Restore full backup:")
+    print(f"    {' '.join(restore_cmd)} < \"{FULL_BACKUP_PATH}\"")
 
     t_restore_start = time.perf_counter()
     with FULL_BACKUP_PATH.open("rb") as dump_in:
@@ -507,7 +492,7 @@ def main() -> None:
     restore_elapsed = time.perf_counter() - t_restore_start
     if res_restore.returncode != 0:
         raise RuntimeError(f"Restore full backup gagal: {res_restore.stderr.decode('utf-8', errors='replace')}")
-    print(f"     Selesai dalam : {restore_elapsed:.2f} detik ({restore_elapsed / 60:.2f} menit)")
+    print(f"    Selesai dalam  : {restore_elapsed:.2f} detik ({restore_elapsed / 60:.2f} menit)")
 
     binlog_replay_cmd = [
         str(bins["mysqlbinlog.exe"]),
@@ -520,8 +505,8 @@ def main() -> None:
         binlog_replay_cmd.append("--skip-gtids")
     binlog_replay_cmd.append(str(copied_binlog_path))
 
-    print("  2) Replay Binary Log (PITR):")
-    print(f"     {' '.join(binlog_replay_cmd)} | {' '.join(restore_cmd)}")
+    print("  Replay binary log (PITR):")
+    print(f"    {' '.join(binlog_replay_cmd)} | {' '.join(restore_cmd)}")
 
     t_pitr_start = time.perf_counter()
     p_binlog = subprocess.Popen(
@@ -551,12 +536,10 @@ def main() -> None:
     if p_mysql.returncode != 0:
         raise RuntimeError(f"Pipe PITR ke mysql gagal: {mysql_err.decode('utf-8', errors='replace')}")
 
-    print(f"     Selesai dalam : {pitr_elapsed:.2f} detik")
-    print(f"\n  >>> TOTAL RTO AKTUAL : {total_rto:.2f} detik ({total_rto / 60:.2f} menit) <<<")
+    print(f"    Selesai dalam  : {pitr_elapsed:.2f} detik")
+    print(f"  Total RTO aktual : {total_rto:.2f} detik ({total_rto / 60:.2f} menit)")
 
-    print("\n" + "-" * 84)
-    print("[2e] VERIFIKASI INTEGRITAS DATA (SEBELUM BENCANA VS SESUDAH RECOVERY)")
-    print("-" * 84)
+    print("\nVerifikasi integritas data (sebelum bencana vs sesudah pemulihan):")
 
     conn = open_connection(cfg)
     try:
@@ -575,13 +558,11 @@ def main() -> None:
     finally:
         conn.close()
 
-    print("\n  Perbandingan COUNT(*) & CHECKSUM TABLE:")
     header = (
         f"  {'Tabel':<14} {'COUNT Sebelum':>14} {'COUNT Sesudah':>14} "
         f"{'CHECKSUM Sebelum':>18} {'CHECKSUM Sesudah':>18} {'Status':>8}"
     )
     print(header)
-    print("  " + "-" * (len(header) - 2))
 
     all_matched = True
     for tbl in TARGET_TABLES:
@@ -590,27 +571,24 @@ def main() -> None:
         ok = (b["count"] == a["count"]) and (b["checksum"] == a["checksum"])
         if not ok:
             all_matched = False
-        status_str = "COCOK" if ok else "BEDA"
+        status_str = "cocok" if ok else "beda"
         print(
             f"  {tbl:<14} {b['count']:>14,} {a['count']:>14,} "
             f"{str(b['checksum']):>18} {str(a['checksum']):>18} {status_str:>8}"
         )
 
-    print(f"\n  Verifikasi 5 baris baru pasca full backup ({len(recovered_new_rows)}/5 ditemukan):")
+    print(f"\n  Baris baru pasca full backup ({len(recovered_new_rows)}/5 ditemukan):")
     for cust_no, chk_no, pay_date, amt in recovered_new_rows:
-        print(f"    - customerNumber={cust_no} | checkNumber={chk_no} | date={pay_date} | amount={amt}")
+        print(f"    customerNumber={cust_no} | checkNumber={chk_no} | date={pay_date} | amount={amt}")
 
     if not all_matched or len(recovered_new_rows) != 5:
-        raise RuntimeError("VERIFIKASI GAGAL: Terdapat ketidakcocokan data pasca PITR!")
+        raise RuntimeError("Verifikasi gagal: terdapat ketidakcocokan data pasca PITR.")
 
-    print("\n" + "=" * 84)
-    print("SIMULASI TAHAP 5 LULUS 100%: SELURUH COUNT(*), CHECKSUM, DAN 5 BARIS PITR IDENTIK.")
     print(
-        f"Ringkasan Waktu: Full Backup={dump_elapsed:.2f}s ({dump_size_mb:.2f} MB) | "
-        f"Restore Full={restore_elapsed:.2f}s | Replay PITR={pitr_elapsed:.2f}s | "
-        f"Total RTO={total_rto:.2f}s ({total_rto / 60:.2f} mnt)"
+        f"\nSimulasi PITR selesai: seluruh COUNT(*), CHECKSUM TABLE, dan 5 baris baru cocok "
+        f"(full backup {dump_elapsed:.2f}s / {dump_size_mb:.2f} MB, restore {restore_elapsed:.2f}s, "
+        f"replay {pitr_elapsed:.2f}s, total RTO {total_rto:.2f}s)."
     )
-    print("=" * 84)
 
 
 if __name__ == "__main__":

@@ -1,5 +1,3 @@
-"""Skrip seeding akun awal aplikasi ke tabel app_users menggunakan hash bcrypt."""
-
 from pathlib import Path
 import os
 
@@ -61,16 +59,12 @@ def main() -> None:
         rows = cursor.fetchall()
         plain_map = {u: p for u, p, _r, _e in SEED_ACCOUNTS}
 
-        print("=" * 78)
-        print("SEEDING AKUN APP_USERS (BCRYPT) BERHASIL")
-        print("=" * 78)
+        print("Akun app_users selesai diperbarui (bcrypt cost 12):")
         print(f"  {'ID':<4} {'Username':<12} {'Role':<10} {'EmpNo':<7} {'Prefix Hash Bcrypt':<28} {'Verifikasi'}")
-        print("  " + "-" * 74)
         for user_id, username, role, emp_no, pw_hash in rows:
             ok = bcrypt.checkpw(plain_map[username].encode("utf-8"), pw_hash.encode("utf-8")) if username in plain_map else True
-            status = "COCOK" if ok else "GAGAL"
+            status = "cocok" if ok else "gagal"
             print(f"  {user_id:<4} {username:<12} {role:<10} {str(emp_no):<7} {pw_hash[:26]:<28} [{status}]")
-        print("=" * 78)
         cursor.close()
     finally:
         conn.close()

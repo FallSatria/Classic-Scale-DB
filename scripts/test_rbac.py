@@ -1,5 +1,3 @@
-"""Skrip pembuktian RBAC dua arah, skenario REVOKE, Least Privilege, dan Trigger Audit."""
-
 from pathlib import Path
 import os
 import sys
@@ -47,17 +45,17 @@ def run_check(
             info = f" (baris terpengaruh: {cursor.rowcount})"
 
         if expect_allow:
-            print(f"  [BERHASIL] {description}{info}")
+            print(f"  [izinkan] {description}{info}")
             return True
-        print(f"  [GAGAL-VERIFIKASI] Seharusnya DITOLAK, tetapi berhasil: {description}")
+        print(f"  [gagal] Seharusnya ditolak, tetapi diizinkan: {description}")
         return False
     except mysql.connector.Error as err:
         if not expect_allow:
-            print(f"  [DITOLAK]  {description}")
-            print(f"             -> Pesan MySQL ({err.errno}): {err.msg}")
+            print(f"  [tolak]   {description}")
+            print(f"            MySQL ({err.errno}): {err.msg}")
             return True
-        print(f"  [GAGAL-VERIFIKASI] Seharusnya BERHASIL, tetapi ditolak: {description}")
-        print(f"             -> Pesan MySQL ({err.errno}): {err.msg}")
+        print(f"  [gagal] Seharusnya diizinkan, tetapi ditolak: {description}")
+        print(f"          MySQL ({err.errno}): {err.msg}")
         return False
     finally:
         cursor.close()
@@ -76,11 +74,9 @@ def main() -> None:
 
     results: list[bool] = []
 
-    print("=" * 82)
-    print("PEMBUKTIAN KEAMANAN DATABASE - RBAC DUA ARAH, REVOKE, & TRIGGER AUDIT")
-    print("=" * 82)
+    print("Pengujian RBAC dua arah, skenario REVOKE, least privilege, dan trigger audit")
 
-    # Ambil sampel ID riil dan nilai asli lewat koneksi root untuk pengujian non-destruktif
+    # Ambil sampel ID asli lewat root agar pengujian tetap non-destruktif.
     root_conn = connect_mysql(db_host, db_port, db_name, root_user, root_pass)
     try:
         cur = root_conn.cursor()
@@ -95,7 +91,7 @@ def main() -> None:
         sample_order_no = cur.fetchone()[0]
         cur.close()
 
-        print("\n[1] Pengujian Role: user_admin (role_admin)")
+        print("\nPengujian role: user_admin (role_admin)")
         admin_conn = connect_mysql(db_host, db_port, db_name, "user_admin", TEST_USERS["user_admin"])
         try:
             results.append(run_check(
@@ -137,7 +133,7 @@ def main() -> None:
         finally:
             admin_conn.close()
 
-        print("\n[2] Pengujian Role: user_operator (role_operator)")
+        print("\nPengujian role: user_operator (role_operator)")
         op_conn = connect_mysql(db_host, db_port, db_name, "user_operator", TEST_USERS["user_operator"])
         try:
             results.append(run_check(
@@ -182,7 +178,7 @@ def main() -> None:
         finally:
             op_conn.close()
 
-        print("\n[3] Pengujian Role: user_manager (role_manager - Column-Level & View)")
+        print("\nPengujian role: user_manager (role_manager, column-level & view)")
         mgr_conn = connect_mysql(db_host, db_port, db_name, "user_manager", TEST_USERS["user_manager"])
         try:
             results.append(run_check(
@@ -220,7 +216,7 @@ def main() -> None:
         finally:
             mgr_conn.close()
 
-        print(f"\n[4] Pengujian Akun Aplikasi Least Privilege: {app_user}")
+        print(f"\nPengujian akun aplikasi least privilege: {app_user}")
         app_conn = connect_mysql(db_host, db_port, db_name, app_user, app_pass)
         try:
             results.append(run_check(
@@ -250,9 +246,9 @@ def main() -> None:
         finally:
             app_conn.close()
 
-        print("\n[5] Skenario REVOKE Lengkap (UPDATE creditLimit pada role_manager)")
+        print("\nSkenario REVOKE UPDATE(creditLimit) pada role_manager")
 
-        print("  Langkah A - Uji akses SEBELUM REVOKE (sebagai user_manager):")
+        print("  Uji akses sebelum REVOKE (user_manager):")
         mgr_before = connect_mysql(db_host, db_port, db_name, "user_manager", TEST_USERS["user_manager"])
         try:
             results.append(run_check(
@@ -265,14 +261,14 @@ def main() -> None:
         finally:
             mgr_before.close()
 
-        print("  Langkah B - Eksekusi REVOKE dari koneksi root:")
+        print("  Eksekusi REVOKE dari koneksi root:")
         cur = root_conn.cursor()
         revoke_sql = "REVOKE UPDATE (creditLimit) ON classicmodels_sbd.customers FROM 'role_manager'"
         cur.execute(revoke_sql)
         cur.execute("FLUSH PRIVILEGES")
-        print(f"  [INFO]     Dijalankan: {revoke_sql};")
+        print(f"  [info]    {revoke_sql};")
 
-        print("  Langkah C - Uji ulang SESUDAH REVOKE (koneksi baru user_manager):")
+        print("  Uji ulang sesudah REVOKE (koneksi baru user_manager):")
         mgr_after = connect_mysql(db_host, db_port, db_name, "user_manager", TEST_USERS["user_manager"])
         try:
             results.append(run_check(
@@ -285,7 +281,7 @@ def main() -> None:
         finally:
             mgr_after.close()
 
-        print("  Langkah D - Kembalikan hak UPDATE (creditLimit) agar konfigurasi RBAC utuh:")
+        print("  Pulihkan hak UPDATE(creditLimit) pada role_manager:")
         restore_sql = "GRANT UPDATE (creditLimit) ON classicmodels_sbd.customers TO 'role_manager'"
         cur.execute(restore_sql)
         cur.execute("FLUSH PRIVILEGES")
@@ -293,10 +289,10 @@ def main() -> None:
             "UPDATE customers SET creditLimit = %s WHERE customerNumber = %s",
             (original_credit, sample_customer_no),
         )
-        print(f"  [INFO]     Hak dipulihkan: {restore_sql};")
+        print(f"  [info]    {restore_sql};")
         cur.close()
 
-        print("\n[6] Pembuktian Trigger Audit (UPDATE kecil pada products -> audit_logs)")
+        print("\nPengujian trigger audit (UPDATE products -> audit_logs)")
         cur = root_conn.cursor()
         cur.execute("SELECT IFNULL(MAX(log_id), 0) FROM audit_logs")
         prev_max_log_id = cur.fetchone()[0]
@@ -336,20 +332,17 @@ def main() -> None:
 
         if len(new_logs) >= 2:
             results.append(True)
-            print(f"  [BERHASIL] Trigger mencatat {len(new_logs)} baris baru ke tabel audit_logs:")
+            print(f"  [ok] Trigger mencatat {len(new_logs)} baris baru ke audit_logs:")
             print(f"  {'ID':<5} {'Tabel':<10} {'Aksi':<8} {'Record':<11} {'Changed By':<16} {'Details'}")
-            print("  " + "-" * 78)
             for log_id, tbl, act, rec, by_user, _ts, details in new_logs:
                 print(f"  {log_id:<5} {tbl:<10} {act:<8} {rec:<11} {by_user:<16} {details}")
         else:
             results.append(False)
-            print("  [GAGAL-VERIFIKASI] Trigger audit tidak mencatat baris baru sesuai harapan!")
+            print("  [gagal] Trigger audit tidak mencatat baris baru.")
 
         passed = sum(1 for r in results if r)
         total = len(results)
-        print("\n" + "=" * 82)
-        print(f"RINGKASAN PENGUJIAN TAHAP 6A: {passed}/{total} SKENARIO LULUS 100%")
-        print("=" * 82)
+        print(f"\nRingkasan pengujian keamanan: {passed}/{total} skenario sesuai ekspektasi.")
 
         if passed != total:
             sys.exit(1)

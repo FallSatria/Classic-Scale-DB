@@ -1,5 +1,3 @@
-"""Manajemen MySQL Connection Pool memakai akun least privilege app_backend."""
-
 from contextlib import contextmanager
 from typing import Iterator
 

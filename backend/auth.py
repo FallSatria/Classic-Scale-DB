@@ -1,5 +1,3 @@
-"""Autentikasi bcrypt, JWT, dan guard RBAC per endpoint."""
-
 from datetime import datetime, timedelta, timezone
 from typing import Callable
 

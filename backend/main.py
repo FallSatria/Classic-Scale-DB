@@ -1,5 +1,3 @@
-"""Aplikasi FastAPI Classic-Scale-DB."""
-
 from decimal import Decimal
 import math
 from pathlib import Path
@@ -34,7 +32,7 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 app = FastAPI(
     title="Classic-Scale-DB API",
-    description="Sistem Manajemen Order Skala Besar (1 Juta+ Baris) dengan Keamanan RBAC, AES, dan Transaksi ACID.",
+    description="API manajemen katalog dan transaksi pesanan Classic-Scale-DB.",
     version="1.0.0",
 )
 
@@ -631,9 +629,9 @@ def checkout_order(
                                 ),
                             )
 
-                        locked_items.append((prod_code, qty_ordered, unit_price, current_stock - qty_ordered))
+                        locked_items.append((prod_code, qty_ordered, unit_price))
 
-                    for prod_code, qty_ordered, _unit_price, _remaining in locked_items:
+                    for prod_code, qty_ordered, _unit_price in locked_items:
                         cursor.execute(
                             "UPDATE products SET quantityInStock = quantityInStock - %s WHERE productCode = %s",
                             (qty_ordered, prod_code),
@@ -649,9 +647,7 @@ def checkout_order(
                         (order_number, payload.comments or f"Checkout oleh {current_user['username']}", payload.customerNumber),
                     )
 
-                    total_amount = 0.0
-                    detail_summary = []
-                    for line_no, (prod_code, qty_ordered, unit_price, remaining_stock) in enumerate(locked_items, start=1):
+                    for line_no, (prod_code, qty_ordered, unit_price) in enumerate(locked_items, start=1):
                         cursor.execute(
                             """
                             INSERT INTO orderdetails (orderNumber, productCode, quantityOrdered, priceEach, orderLineNumber)
@@ -659,16 +655,6 @@ def checkout_order(
                             """,
                             (order_number, prod_code, qty_ordered, unit_price, line_no),
                         )
-                        subtotal = round(qty_ordered * unit_price, 2)
-                        total_amount = round(total_amount + subtotal, 2)
-                        detail_summary.append({
-                            "orderLineNumber": line_no,
-                            "productCode": prod_code,
-                            "quantityOrdered": qty_ordered,
-                            "priceEach": unit_price,
-                            "subtotal": subtotal,
-                            "remainingStock": remaining_stock,
-                        })
 
                     conn.commit()
                     break

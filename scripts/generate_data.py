@@ -1,5 +1,3 @@
-"""Skrip generator dan loader data skala besar untuk database classicmodels_sbd."""
-
 from bisect import bisect_left
 from datetime import date, timedelta
 from pathlib import Path
@@ -760,33 +758,28 @@ def print_verification_report(
 ) -> None:
     cursor = conn.cursor()
 
-    print("\n" + "=" * 72)
-    print("RINGKASAN VERIFIKASI TAHAP 2 - CLASSIC-SCALE-DB")
-    print("=" * 72)
-    print(f"Waktu Generate CSV : {gen_time:.2f} detik")
-    print(f"Waktu Import MySQL : {import_time:.2f} detik")
-    print(f"Total Waktu Proses : {total_time:.2f} detik")
-    print("-" * 72)
+    print("\nRingkasan verifikasi populasi data classicmodels_sbd")
+    print(f"  Waktu generate CSV : {gen_time:.2f} detik")
+    print(f"  Waktu import MySQL : {import_time:.2f} detik")
+    print(f"  Total waktu proses : {total_time:.2f} detik")
     print(
-        f"Karakteristik Distribusi -> Q4 Orders: {stats['q4_pct']:.2f}% | "
-        f"20% Pelanggan VIP: {stats['vip_pct']:.2f}% order | "
-        f"Status Shipped: {stats['shipped_pct']:.2f}%"
+        f"  Distribusi order   : Q4={stats['q4_pct']:.2f}%, "
+        f"pelanggan VIP={stats['vip_pct']:.2f}%, "
+        f"status Shipped={stats['shipped_pct']:.2f}%"
     )
-    print(f"Sampel JMeter      -> {int(stats['jmeter_rows']):,} baris diekspor ke {JMETER_OUTPUT}")
+    print(f"  Sampel JMeter      : {int(stats['jmeter_rows']):,} baris di {JMETER_OUTPUT}")
 
-    print("\n[1] Hasil SELECT COUNT(*) per Tabel:")
+    print("\nJumlah baris per tabel (SELECT COUNT(*)):")
     print(f"  {'Tabel':<18} {'Jumlah Baris':>15}")
-    print("  " + "-" * 35)
     grand_rows = 0
     for table in TABLES_LOAD_ORDER:
         cursor.execute(f"SELECT COUNT(*) FROM {table}")
         count = cursor.fetchone()[0]
         grand_rows += count
         print(f"  {table:<18} {count:>15,}")
-    print("  " + "-" * 35)
     print(f"  {'TOTAL':<18} {grand_rows:>15,}")
 
-    print("\n[2] Ukuran Tabel dari information_schema.TABLES (MB):")
+    print("\nUkuran tabel dari information_schema.TABLES (MB):")
     cursor.execute(
         """
         SELECT
@@ -809,7 +802,6 @@ def print_verification_report(
     rows = cursor.fetchall()
 
     print(f"  {'Tabel':<18} {'Data (MB)':>12} {'Index (MB)':>12} {'Total (MB)':>12}")
-    print("  " + "-" * 58)
     total_data_mb = 0.0
     total_index_mb = 0.0
     total_all_mb = 0.0
@@ -822,9 +814,7 @@ def print_verification_report(
         total_all_mb += t_mb
         print(f"  {table_name:<18} {d_mb:>12.2f} {i_mb:>12.2f} {t_mb:>12.2f}")
 
-    print("  " + "-" * 58)
     print(f"  {'TOTAL':<18} {total_data_mb:>12.2f} {total_index_mb:>12.2f} {total_all_mb:>12.2f}")
-    print("=" * 72)
 
     cursor.close()
 
@@ -838,7 +828,7 @@ def main() -> None:
     fake = Faker("en_US")
     Faker.seed(SEED)
 
-    print("Tahap 1/3: Membuat file CSV sementara di", UPLOAD_DIR)
+    print("Membuat file CSV sementara di", UPLOAD_DIR)
     gen_start = time.perf_counter()
 
     office_codes = generate_offices(fake, rng, UPLOAD_DIR / "offices.csv")
@@ -859,10 +849,10 @@ def main() -> None:
     )
 
     gen_time = time.perf_counter() - gen_start
-    print(f"  [OK] Semua CSV selesai dibuat dalam {gen_time:.2f} detik "
+    print(f"  CSV selesai dibuat dalam {gen_time:.2f} detik "
           f"(orderdetails: {int(stats['total_details']):,} baris).")
 
-    print("\nTahap 2/3: Menghubungkan ke MySQL dan memuat data via LOAD DATA INFILE...")
+    print("\nMenghubungkan ke MySQL dan memuat data via LOAD DATA INFILE...")
     conn = mysql.connector.connect(
         host=DB_HOST,
         port=DB_PORT,
@@ -877,7 +867,7 @@ def main() -> None:
         import_time = time.perf_counter() - import_start
 
         total_time = time.perf_counter() - overall_start
-        print("\nTahap 3/3: Menjalankan query verifikasi...")
+        print("\nMenjalankan query verifikasi...")
         print_verification_report(conn, gen_time, import_time, total_time, stats)
     finally:
         conn.close()

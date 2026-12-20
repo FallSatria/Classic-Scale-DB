@@ -1,5 +1,3 @@
-"""Konfigurasi aplikasi dan koneksi database dari file .env."""
-
 from pathlib import Path
 import os
 
@@ -24,6 +22,6 @@ JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_MINUTES = 480
 DB_POOL_SIZE = int(os.environ.get("DB_POOL_SIZE", "20"))
 
-# Pastikan aplikasi tidak pernah berjalan memakai akun root
+# Tolak akun MySQL root agar aplikasi selalu berjalan dengan least privilege.
 if DB_APP_USER.strip().lower() == "root":
     raise RuntimeError("Konfigurasi ditolak: aplikasi dilarang memakai akun MySQL root.")

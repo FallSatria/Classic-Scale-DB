@@ -1,5 +1,3 @@
-"""Setup keamanan database MySQL: RBAC, trigger audit, dan enkripsi AES."""
-
 from pathlib import Path
 import os
 
@@ -63,7 +61,6 @@ def apply_security_sql(conn) -> int:
 
 
 def encrypt_and_verify_customer_phones(conn, aes_key: str) -> None:
-    # Enkripsi kolom phone ke phone_encrypted dengan AES lalu verifikasi dekripsi 3 sampel.
     cursor = conn.cursor()
 
     cursor.execute(
@@ -72,7 +69,7 @@ def encrypt_and_verify_customer_phones(conn, aes_key: str) -> None:
     )
     affected = cursor.rowcount
     conn.commit()
-    print(f"  [OK] Enkripsi AES selesai diterapkan pada {affected:,} baris tabel customers.")
+    print(f"  Enkripsi AES diterapkan pada {affected:,} baris tabel customers.")
 
     cursor.execute(
         """
@@ -91,18 +88,17 @@ def encrypt_and_verify_customer_phones(conn, aes_key: str) -> None:
     rows = cursor.fetchall()
     cursor.close()
 
-    print("\n[Bukti Enkripsi & Dekripsi AES (3 Sampel Pelanggan)]")
+    print("\nVerifikasi dekripsi AES (3 sampel pelanggan):")
     print(f"  {'ID':<7} {'Nama Pelanggan':<24} {'Phone Asli':<22} {'Cipher (HEX, 20 chr)':<22} {'Hasil Dekripsi':<22} {'Status'}")
-    print("  " + "-" * 108)
     for cust_no, name, phone, phone_hex, decrypted in rows:
-        match_status = "COCOK" if phone == decrypted else "TIDAK COCOK"
+        match_status = "cocok" if phone == decrypted else "tidak cocok"
         hex_preview = (phone_hex[:18] + "..") if phone_hex and len(phone_hex) > 20 else str(phone_hex)
         print(
             f"  {cust_no:<7} {name[:23]:<24} {phone[:21]:<22} {hex_preview:<22} "
             f"{str(decrypted)[:21]:<22} [{match_status}]"
         )
         if phone != decrypted:
-            raise RuntimeError(f"Hasil dekripsi tidak cocok untuk customerNumber={cust_no}!")
+            raise RuntimeError(f"Hasil dekripsi tidak cocok untuk customerNumber={cust_no}")
 
 
 def main() -> None:
@@ -121,9 +117,6 @@ def main() -> None:
     if not aes_key:
         raise ValueError("AES_SECRET_KEY belum diatur di file .env")
 
-    print("=" * 76)
-    print("TAHAP 6A: SETUP KEAMANAN DATABASE MYSQL (RBAC, TRIGGER AUDIT, ENKRIPSI AES)")
-    print("=" * 76)
     print(f"Menghubungkan ke MySQL ({db_host}:{db_port}/{db_name}) sebagai {root_user}...")
 
     conn = mysql.connector.connect(
@@ -135,22 +128,19 @@ def main() -> None:
     )
 
     try:
-        print(f"\n1. Menjalankan {SECURITY_SQL_PATH.name}...")
+        print(f"\nMenjalankan {SECURITY_SQL_PATH.name}...")
         stmt_count = apply_security_sql(conn)
-        print(f"  [OK] {stmt_count} statement SQL berhasil dijalankan (RBAC, Least Privilege, Trigger Audit).")
+        print(f"  {stmt_count} statement SQL dijalankan.")
 
         cur = conn.cursor()
         cur.execute("SHOW TRIGGERS FROM classicmodels_sbd")
         triggers = [row[0] for row in cur.fetchall()]
         cur.close()
-        print(f"  [OK] Trigger audit aktif: {', '.join(triggers)}")
+        print(f"  Trigger aktif: {', '.join(triggers)}")
 
-        print("\n2. Mengenkripsi kolom sensitif customers.phone_encrypted (AES_ENCRYPT)...")
+        print("\nMengenkripsi kolom customers.phone_encrypted (AES_ENCRYPT)...")
         encrypt_and_verify_customer_phones(conn, aes_key)
-
-        print("\n" + "=" * 76)
-        print("SETUP KEAMANAN TAHAP 6A SELESAI 100%.")
-        print("=" * 76)
+        print("\nKonfigurasi keamanan database selesai.")
     finally:
         conn.close()
 

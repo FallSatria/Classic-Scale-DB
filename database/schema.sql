@@ -4,7 +4,6 @@ CREATE DATABASE IF NOT EXISTS classicmodels_sbd
 
 USE classicmodels_sbd;
 
--- Tabel master (kantor, karyawan, lini produk, produk, pelanggan).
 CREATE TABLE offices (
   officeCode VARCHAR(10) NOT NULL,
   city VARCHAR(50) NOT NULL,
@@ -83,7 +82,6 @@ CREATE TABLE customers (
   CONSTRAINT fk_customers_salesRep FOREIGN KEY (salesRepEmployeeNumber) REFERENCES employees (employeeNumber)
 ) ENGINE=InnoDB;
 
--- Tabel transaksi (pesanan, detail item > 1 juta baris, pembayaran).
 CREATE TABLE orders (
   orderNumber INT NOT NULL AUTO_INCREMENT,
   orderDate DATE NOT NULL,
@@ -124,7 +122,6 @@ CREATE TABLE payments (
   CONSTRAINT fk_payments_customer FOREIGN KEY (customerNumber) REFERENCES customers (customerNumber)
 ) ENGINE=InnoDB;
 
--- Tabel autentikasi aplikasi dan log audit.
 CREATE TABLE app_users (
   user_id INT NOT NULL AUTO_INCREMENT,
   username VARCHAR(50) NOT NULL,

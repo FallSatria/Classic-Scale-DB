@@ -12,7 +12,6 @@ DROP ROLE IF EXISTS
   'role_operator',
   'role_manager';
 
--- Role dan user uji RBAC.
 CREATE ROLE IF NOT EXISTS 'role_admin', 'role_operator', 'role_manager';
 
 CREATE USER IF NOT EXISTS 'user_admin'@'localhost'    IDENTIFIED BY 'AdminSBD_2026!';
@@ -51,11 +50,11 @@ GRANT SELECT ON classicmodels_sbd.orderdetails TO 'role_manager';
 GRANT SELECT ON classicmodels_sbd.payments TO 'role_manager';
 GRANT SELECT ON classicmodels_sbd.audit_logs TO 'role_manager';
 
--- Pemetaan role ke user dan aktivasi otomatis saat login.
 GRANT 'role_admin'    TO 'user_admin'@'localhost';
 GRANT 'role_operator' TO 'user_operator'@'localhost';
 GRANT 'role_manager'  TO 'user_manager'@'localhost';
 
+-- Aktifkan seluruh role secara otomatis saat user login.
 SET DEFAULT ROLE ALL TO
   'user_admin'@'localhost',
   'user_operator'@'localhost',
@@ -78,7 +77,6 @@ GRANT SELECT ON classicmodels_sbd.v_customers_public TO 'app_backend'@'localhost
 
 FLUSH PRIVILEGES;
 
--- Trigger audit otomatis ke tabel audit_logs.
 DROP TRIGGER IF EXISTS trg_orders_after_insert;
 DROP TRIGGER IF EXISTS trg_orders_after_update;
 DROP TRIGGER IF EXISTS trg_products_after_update;
